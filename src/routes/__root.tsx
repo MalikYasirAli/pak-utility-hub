@@ -91,8 +91,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Pak Utility Tools — PDF, Photo, CV & QR Toolkit" },
       { name: "twitter:description", content: "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/060ea5fa-0df9-4fc5-9196-5113a6d88690" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/060ea5fa-0df9-4fc5-9196-5113a6d88690" },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1e49ec2991e2e3291669af9b63f1ad00/id-preview-220b6292--a7c89cff-b056-4143-a90c-345bc5c6dd23.lovable.app-1786372084066.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1e49ec2991e2e3291669af9b63f1ad00/id-preview-220b6292--a7c89cff-b056-4143-a90c-345bc5c6dd23.lovable.app-1786372084066.png" },
     ],
     links: [
       {
