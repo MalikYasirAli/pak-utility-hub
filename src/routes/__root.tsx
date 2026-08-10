@@ -79,16 +79,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pak Utility Tools — Free PDF, Photo & CV Tools" },
+      { title: "Pak Utility Tools — PDF, Photo, CV & QR Toolkit" },
       {
         name: "description",
         content:
-          "Free offline-friendly toolkit: image to PDF, PDF merge & split, photo resize, CV maker and QR scanner.",
+          "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
       },
-      { property: "og:title", content: "Pak Utility Tools" },
-      { property: "og:description", content: "Free PDF, photo, CV and QR tools in your browser." },
+      { property: "og:title", content: "Pak Utility Tools — PDF, Photo, CV & QR Toolkit" },
+      { property: "og:description", content: "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Pak Utility Tools — PDF, Photo, CV & QR Toolkit" },
+      { name: "twitter:description", content: "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/060ea5fa-0df9-4fc5-9196-5113a6d88690" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/060ea5fa-0df9-4fc5-9196-5113a6d88690" },
     ],
     links: [
       {

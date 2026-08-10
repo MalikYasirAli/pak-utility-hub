@@ -12,10 +12,10 @@ export const Route = createFileRoute("/")({
         content:
           "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
       },
-      { property: "og:title", content: "Pak Utility Tools" },
+      { property: "og:title", content: "Pak Utility Tools — PDF, Photo, CV & QR Toolkit" },
       {
         property: "og:description",
-        content: "Free PDF, photo, CV and QR tools that run entirely in your browser.",
+        content: "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
       },
     ],
   }),
