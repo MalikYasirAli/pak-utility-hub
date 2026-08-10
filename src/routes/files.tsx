@@ -52,7 +52,10 @@ function FilesPage() {
 
   const handleOpen = async (f: StoredFile) => {
     const blob = await getBlob(f.id);
-    if (!blob) return toast.error("File data is missing");
+    if (!blob) {
+      toast.error("File data is missing");
+      return;
+    }
     const url = URL.createObjectURL(blob);
     window.open(url, "_blank", "noopener");
     setTimeout(() => URL.revokeObjectURL(url), 20000);
@@ -60,7 +63,10 @@ function FilesPage() {
 
   const handleDownload = async (f: StoredFile) => {
     const blob = await getBlob(f.id);
-    if (!blob) return toast.error("File data is missing");
+    if (!blob) {
+      toast.error("File data is missing");
+      return;
+    }
     downloadBlob(blob, f.name);
   };
 
