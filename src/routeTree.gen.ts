@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FilesRouteImport } from './routes/files'
+import { Route as ImageToPdfRouteImport } from './routes/image-to-pdf'
+import { Route as PhotoResizeRouteImport } from './routes/photo-resize'
 import { Route as SettingsRouteImport } from './routes/settings'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +25,16 @@ const FilesRoute = FilesRouteImport.update({
   path: '/files',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImageToPdfRoute = ImageToPdfRouteImport.update({
+  id: '/image-to-pdf',
+  path: '/image-to-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotoResizeRoute = PhotoResizeRouteImport.update({
+  id: '/photo-resize',
+  path: '/photo-resize',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -32,30 +44,44 @@ const SettingsRoute = SettingsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/files': typeof FilesRoute
+  '/image-to-pdf': typeof ImageToPdfRoute
+  '/photo-resize': typeof PhotoResizeRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/files': typeof FilesRoute
+  '/image-to-pdf': typeof ImageToPdfRoute
+  '/photo-resize': typeof PhotoResizeRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/files': typeof FilesRoute
+  '/image-to-pdf': typeof ImageToPdfRoute
+  '/photo-resize': typeof PhotoResizeRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/files' | '/settings'
+  fullPaths: '/' | '/files' | '/image-to-pdf' | '/photo-resize' | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/files' | '/settings'
-  id: '__root__' | '/' | '/files' | '/settings'
+  to: '/' | '/files' | '/image-to-pdf' | '/photo-resize' | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/files'
+    | '/image-to-pdf'
+    | '/photo-resize'
+    | '/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FilesRoute: typeof FilesRoute
+  ImageToPdfRoute: typeof ImageToPdfRoute
+  PhotoResizeRoute: typeof PhotoResizeRoute
   SettingsRoute: typeof SettingsRoute
 }
 
@@ -75,6 +101,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FilesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/image-to-pdf': {
+      id: '/image-to-pdf'
+      path: '/image-to-pdf'
+      fullPath: '/image-to-pdf'
+      preLoaderRoute: typeof ImageToPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photo-resize': {
+      id: '/photo-resize'
+      path: '/photo-resize'
+      fullPath: '/photo-resize'
+      preLoaderRoute: typeof PhotoResizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -88,6 +128,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FilesRoute: FilesRoute,
+  ImageToPdfRoute: ImageToPdfRoute,
+  PhotoResizeRoute: PhotoResizeRoute,
   SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
