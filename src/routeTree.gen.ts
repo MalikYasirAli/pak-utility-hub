@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CvMakerRouteImport } from './routes/cv-maker'
 import { Route as FilesRouteImport } from './routes/files'
 import { Route as ImageToPdfRouteImport } from './routes/image-to-pdf'
 import { Route as PdfToolsRouteImport } from './routes/pdf-tools'
@@ -20,6 +21,11 @@ import { Route as SettingsRouteImport } from './routes/settings'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CvMakerRoute = CvMakerRouteImport.update({
+  id: '/cv-maker',
+  path: '/cv-maker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FilesRoute = FilesRouteImport.update({
@@ -55,6 +61,7 @@ const SettingsRoute = SettingsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cv-maker': typeof CvMakerRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
   '/pdf-tools': typeof PdfToolsRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cv-maker': typeof CvMakerRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
   '/pdf-tools': typeof PdfToolsRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cv-maker': typeof CvMakerRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
   '/pdf-tools': typeof PdfToolsRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/cv-maker'
     | '/files'
     | '/image-to-pdf'
     | '/pdf-tools'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/cv-maker'
     | '/files'
     | '/image-to-pdf'
     | '/pdf-tools'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/cv-maker'
     | '/files'
     | '/image-to-pdf'
     | '/pdf-tools'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CvMakerRoute: typeof CvMakerRoute
   FilesRoute: typeof FilesRoute
   ImageToPdfRoute: typeof ImageToPdfRoute
   PdfToolsRoute: typeof PdfToolsRoute
@@ -128,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cv-maker': {
+      id: '/cv-maker'
+      path: '/cv-maker'
+      fullPath: '/cv-maker'
+      preLoaderRoute: typeof CvMakerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/files': {
@@ -177,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CvMakerRoute: CvMakerRoute,
   FilesRoute: FilesRoute,
   ImageToPdfRoute: ImageToPdfRoute,
   PdfToolsRoute: PdfToolsRoute,
@@ -187,3 +208,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
