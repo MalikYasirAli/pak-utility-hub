@@ -61,7 +61,7 @@ export async function recompressDataUrl(
 }
 
 export function dataUrlToBlob(dataUrl: string): Blob {
-  const [head, body] = dataUrl.split(",");
+  const [head = "", body = ""] = dataUrl.split(",");
   const mime = head.match(/:(.*?);/)?.[1] ?? "application/octet-stream";
   const bin = atob(body);
   const arr = new Uint8Array(bin.length);
@@ -81,7 +81,7 @@ export async function imagesToPdfBlob(
   const margin = 18;
 
   for (let i = 0; i < images.length; i++) {
-    const source = images[i];
+    const source = images[i]!;
     const prepared = opts.compress
       ? await recompressDataUrl(source.dataUrl, { maxDimension: 1400, quality: 0.6 })
       : await recompressDataUrl(source.dataUrl, { maxDimension: 2400, quality: 0.92 });
@@ -123,6 +123,6 @@ export async function pdfToImages(file: File, scale = 1.8): Promise<string[]> {
     await page.render({ canvas, canvasContext: ctx, viewport }).promise;
     out.push(canvas.toDataURL("image/jpeg", 0.85));
   }
-  await doc.destroy();
+  doc.cleanup();
   return out;
 }
