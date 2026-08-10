@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CvMakerRouteImport } from './routes/cv-maker'
+import { Route as FilesRouteImport } from './routes/files'
+import { Route as ImageToPdfRouteImport } from './routes/image-to-pdf'
+import { Route as PdfToolsRouteImport } from './routes/pdf-tools'
+import { Route as PhotoResizeRouteImport } from './routes/photo-resize'
+import { Route as QrScannerRouteImport } from './routes/qr-scanner'
+import { Route as SettingsRouteImport } from './routes/settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CvMakerRoute = CvMakerRouteImport.update({
+  id: '/cv-maker',
+  path: '/cv-maker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilesRoute = FilesRouteImport.update({
+  id: '/files',
+  path: '/files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImageToPdfRoute = ImageToPdfRouteImport.update({
+  id: '/image-to-pdf',
+  path: '/image-to-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PdfToolsRoute = PdfToolsRouteImport.update({
+  id: '/pdf-tools',
+  path: '/pdf-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotoResizeRoute = PhotoResizeRouteImport.update({
+  id: '/photo-resize',
+  path: '/photo-resize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QrScannerRoute = QrScannerRouteImport.update({
+  id: '/qr-scanner',
+  path: '/qr-scanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cv-maker': typeof CvMakerRoute
+  '/files': typeof FilesRoute
+  '/image-to-pdf': typeof ImageToPdfRoute
+  '/pdf-tools': typeof PdfToolsRoute
+  '/photo-resize': typeof PhotoResizeRoute
+  '/qr-scanner': typeof QrScannerRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cv-maker': typeof CvMakerRoute
+  '/files': typeof FilesRoute
+  '/image-to-pdf': typeof ImageToPdfRoute
+  '/pdf-tools': typeof PdfToolsRoute
+  '/photo-resize': typeof PhotoResizeRoute
+  '/qr-scanner': typeof QrScannerRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cv-maker': typeof CvMakerRoute
+  '/files': typeof FilesRoute
+  '/image-to-pdf': typeof ImageToPdfRoute
+  '/pdf-tools': typeof PdfToolsRoute
+  '/photo-resize': typeof PhotoResizeRoute
+  '/qr-scanner': typeof QrScannerRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/cv-maker'
+    | '/files'
+    | '/image-to-pdf'
+    | '/pdf-tools'
+    | '/photo-resize'
+    | '/qr-scanner'
+    | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/cv-maker'
+    | '/files'
+    | '/image-to-pdf'
+    | '/pdf-tools'
+    | '/photo-resize'
+    | '/qr-scanner'
+    | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/cv-maker'
+    | '/files'
+    | '/image-to-pdf'
+    | '/pdf-tools'
+    | '/photo-resize'
+    | '/qr-scanner'
+    | '/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CvMakerRoute: typeof CvMakerRoute
+  FilesRoute: typeof FilesRoute
+  ImageToPdfRoute: typeof ImageToPdfRoute
+  PdfToolsRoute: typeof PdfToolsRoute
+  PhotoResizeRoute: typeof PhotoResizeRoute
+  QrScannerRoute: typeof QrScannerRoute
+  SettingsRoute: typeof SettingsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +143,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cv-maker': {
+      id: '/cv-maker'
+      path: '/cv-maker'
+      fullPath: '/cv-maker'
+      preLoaderRoute: typeof CvMakerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/files': {
+      id: '/files'
+      path: '/files'
+      fullPath: '/files'
+      preLoaderRoute: typeof FilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/image-to-pdf': {
+      id: '/image-to-pdf'
+      path: '/image-to-pdf'
+      fullPath: '/image-to-pdf'
+      preLoaderRoute: typeof ImageToPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pdf-tools': {
+      id: '/pdf-tools'
+      path: '/pdf-tools'
+      fullPath: '/pdf-tools'
+      preLoaderRoute: typeof PdfToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photo-resize': {
+      id: '/photo-resize'
+      path: '/photo-resize'
+      fullPath: '/photo-resize'
+      preLoaderRoute: typeof PhotoResizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qr-scanner': {
+      id: '/qr-scanner'
+      path: '/qr-scanner'
+      fullPath: '/qr-scanner'
+      preLoaderRoute: typeof QrScannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CvMakerRoute: CvMakerRoute,
+  FilesRoute: FilesRoute,
+  ImageToPdfRoute: ImageToPdfRoute,
+  PdfToolsRoute: PdfToolsRoute,
+  PhotoResizeRoute: PhotoResizeRoute,
+  QrScannerRoute: QrScannerRoute,
+  SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
