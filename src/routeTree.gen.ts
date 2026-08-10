@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FilesRouteImport } from './routes/files'
 import { Route as ImageToPdfRouteImport } from './routes/image-to-pdf'
+import { Route as PdfToolsRouteImport } from './routes/pdf-tools'
 import { Route as PhotoResizeRouteImport } from './routes/photo-resize'
+import { Route as QrScannerRouteImport } from './routes/qr-scanner'
 import { Route as SettingsRouteImport } from './routes/settings'
 
 const IndexRoute = IndexRouteImport.update({
@@ -30,9 +32,19 @@ const ImageToPdfRoute = ImageToPdfRouteImport.update({
   path: '/image-to-pdf',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PdfToolsRoute = PdfToolsRouteImport.update({
+  id: '/pdf-tools',
+  path: '/pdf-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PhotoResizeRoute = PhotoResizeRouteImport.update({
   id: '/photo-resize',
   path: '/photo-resize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QrScannerRoute = QrScannerRouteImport.update({
+  id: '/qr-scanner',
+  path: '/qr-scanner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -45,14 +57,18 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
+  '/pdf-tools': typeof PdfToolsRoute
   '/photo-resize': typeof PhotoResizeRoute
+  '/qr-scanner': typeof QrScannerRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
+  '/pdf-tools': typeof PdfToolsRoute
   '/photo-resize': typeof PhotoResizeRoute
+  '/qr-scanner': typeof QrScannerRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRoutesById {
@@ -60,20 +76,38 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
+  '/pdf-tools': typeof PdfToolsRoute
   '/photo-resize': typeof PhotoResizeRoute
+  '/qr-scanner': typeof QrScannerRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/files' | '/image-to-pdf' | '/photo-resize' | '/settings'
+  fullPaths:
+    | '/'
+    | '/files'
+    | '/image-to-pdf'
+    | '/pdf-tools'
+    | '/photo-resize'
+    | '/qr-scanner'
+    | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/files' | '/image-to-pdf' | '/photo-resize' | '/settings'
+  to:
+    | '/'
+    | '/files'
+    | '/image-to-pdf'
+    | '/pdf-tools'
+    | '/photo-resize'
+    | '/qr-scanner'
+    | '/settings'
   id:
     | '__root__'
     | '/'
     | '/files'
     | '/image-to-pdf'
+    | '/pdf-tools'
     | '/photo-resize'
+    | '/qr-scanner'
     | '/settings'
   fileRoutesById: FileRoutesById
 }
@@ -81,7 +115,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FilesRoute: typeof FilesRoute
   ImageToPdfRoute: typeof ImageToPdfRoute
+  PdfToolsRoute: typeof PdfToolsRoute
   PhotoResizeRoute: typeof PhotoResizeRoute
+  QrScannerRoute: typeof QrScannerRoute
   SettingsRoute: typeof SettingsRoute
 }
 
@@ -108,11 +144,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImageToPdfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pdf-tools': {
+      id: '/pdf-tools'
+      path: '/pdf-tools'
+      fullPath: '/pdf-tools'
+      preLoaderRoute: typeof PdfToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/photo-resize': {
       id: '/photo-resize'
       path: '/photo-resize'
       fullPath: '/photo-resize'
       preLoaderRoute: typeof PhotoResizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qr-scanner': {
+      id: '/qr-scanner'
+      path: '/qr-scanner'
+      fullPath: '/qr-scanner'
+      preLoaderRoute: typeof QrScannerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -129,7 +179,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FilesRoute: FilesRoute,
   ImageToPdfRoute: ImageToPdfRoute,
+  PdfToolsRoute: PdfToolsRoute,
   PhotoResizeRoute: PhotoResizeRoute,
+  QrScannerRoute: QrScannerRoute,
   SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
