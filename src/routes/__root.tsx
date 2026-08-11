@@ -79,6 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "urx45M8A-tLa5YDBcXwkj1Teayuu7-RGcEWW7Io9a_0" },
       { title: "Pak Utility Tools — PDF, Photo, CV & QR Toolkit" },
       {
         name: "description",
