@@ -24,4 +24,16 @@
   <url>
     <loc>https://pak-utility-hub-v2vp.vercel.app/settings</loc>
   </url>
+  <url>
+    <loc>https://pak-utility-hub-v2vp.vercel.app/about</loc>
+  </url>
+  <url>
+    <loc>https://pak-utility-hub-v2vp.vercel.app/contact</loc>
+  </url>
+  <url>
+    <loc>https://pak-utility-hub-v2vp.vercel.app/privacy</loc>
+  </url>
+  <url>
+    <loc>https://pak-utility-hub-v2vp.vercel.app/terms</loc>
+  </url>
 </urlset>
