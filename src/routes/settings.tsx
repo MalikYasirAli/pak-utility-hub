@@ -96,6 +96,27 @@ function SettingsPage() {
           </AccordionItem>
         </Accordion>
 
+        <nav className="rounded-2xl border border-border bg-card p-4">
+          <p className="text-base font-semibold">More information</p>
+          <ul className="mt-2 divide-y divide-border/60 text-sm">
+            {[
+              { to: "/about", label: "About Pak Utility Tools" },
+              { to: "/contact", label: "Contact us" },
+              { to: "/privacy", label: "Privacy Policy" },
+              { to: "/terms", label: "Terms of Use" },
+            ].map((l) => (
+              <li key={l.to}>
+                <Link
+                  to={l.to}
+                  className="block py-2.5 font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <Button
           variant="destructive"
           className="w-full"
