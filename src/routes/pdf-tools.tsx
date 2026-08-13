@@ -1,3 +1,6 @@
+import { canonical } from "@/lib/site";
+import { ToolContent, faqJsonLd } from "@/components/ToolContent";
+import { toolContent } from "@/lib/tool-content";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -24,7 +27,15 @@ export const Route = createFileRoute("/pdf-tools")({
       },
       { property: "og:title", content: "PDF Tools — Pak Utility Tools" },
       { property: "og:description", content: "Merge, split, compress and convert PDFs for free." },
+      { property: "og:url", content: canonical("/pdf-tools") },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(faqJsonLd(toolContent.pdfTools.faqs)),
+      },
+    ],
+    links: [{ rel: "canonical", href: canonical("/pdf-tools") }],
   }),
   component: PdfToolsPage,
 });
@@ -62,6 +73,11 @@ function PdfToolsPage() {
       >
         <FileImage className="size-5 text-primary" /> Images to PDF
       </Link>
+      <ToolContent
+        intro={toolContent.pdfTools.intro}
+        steps={toolContent.pdfTools.steps}
+        faqs={toolContent.pdfTools.faqs}
+      />
     </AppShell>
   );
 }

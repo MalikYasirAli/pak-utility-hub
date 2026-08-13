@@ -1,3 +1,6 @@
+import { canonical } from "@/lib/site";
+import { ToolContent, faqJsonLd } from "@/components/ToolContent";
+import { toolContent } from "@/lib/tool-content";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -19,7 +22,15 @@ export const Route = createFileRoute("/qr-scanner")({
       },
       { property: "og:title", content: "QR Code Scanner" },
       { property: "og:description", content: "Scan or upload QR codes right in your browser." },
+      { property: "og:url", content: canonical("/qr-scanner") },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(faqJsonLd(toolContent.qrScanner.faqs)),
+      },
+    ],
+    links: [{ rel: "canonical", href: canonical("/qr-scanner") }],
   }),
   component: QrScannerPage,
 });
@@ -189,6 +200,11 @@ function QrScannerPage() {
           </div>
         </div>
       )}
+      <ToolContent
+        intro={toolContent.qrScanner.intro}
+        steps={toolContent.qrScanner.steps}
+        faqs={toolContent.qrScanner.faqs}
+      />
     </AppShell>
   );
 }

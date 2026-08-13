@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { canonical } from "@/lib/site";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,9 @@ export const Route = createFileRoute("/settings")({
       },
       { property: "og:title", content: "Settings — Pak Utility Tools" },
       { property: "og:description", content: "Theme, language, about and privacy settings." },
+      { property: "og:url", content: canonical("/settings") },
     ],
+    links: [{ rel: "canonical", href: canonical("/settings") }],
   }),
   component: SettingsPage,
 });
@@ -92,6 +95,27 @@ function SettingsPage() {
             </AccordionContent>
           </AccordionItem>
         </Accordion>
+
+        <nav className="rounded-2xl border border-border bg-card p-4">
+          <p className="text-base font-semibold">More information</p>
+          <ul className="mt-2 divide-y divide-border/60 text-sm">
+            {[
+              { to: "/about", label: "About Pak Utility Tools" },
+              { to: "/contact", label: "Contact us" },
+              { to: "/privacy", label: "Privacy Policy" },
+              { to: "/terms", label: "Terms of Use" },
+            ].map((l) => (
+              <li key={l.to}>
+                <Link
+                  to={l.to}
+                  className="block py-2.5 font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <Button
           variant="destructive"

@@ -1,3 +1,6 @@
+import { canonical } from "@/lib/site";
+import { ToolContent, faqJsonLd } from "@/components/ToolContent";
+import { toolContent } from "@/lib/tool-content";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -22,7 +25,15 @@ export const Route = createFileRoute("/image-to-pdf")({
       },
       { property: "og:title", content: "Image to PDF Converter" },
       { property: "og:description", content: "Turn photos into a single compressed PDF, free." },
+      { property: "og:url", content: canonical("/image-to-pdf") },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(faqJsonLd(toolContent.imageToPdf.faqs)),
+      },
+    ],
+    links: [{ rel: "canonical", href: canonical("/image-to-pdf") }],
   }),
   component: ImageToPdfPage,
 });
@@ -190,6 +201,11 @@ function ImageToPdfPage() {
           </div>
         </div>
       )}
+      <ToolContent
+        intro={toolContent.imageToPdf.intro}
+        steps={toolContent.imageToPdf.steps}
+        faqs={toolContent.imageToPdf.faqs}
+      />
     </AppShell>
   );
 }

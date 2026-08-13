@@ -12,3 +12,4 @@ Allow: /
 
 User-agent: *
 Allow: /
+Sitemap: https://pak-utility-hub-v2vp.vercel.app/sitemap.xml

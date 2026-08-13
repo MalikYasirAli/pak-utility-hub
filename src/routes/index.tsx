@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FileImage, FileStack, ImageDown, IdCard, QrCode, ChevronRight } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -17,7 +18,9 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
       },
+      { property: "og:url", content: canonical("/") },
     ],
+    links: [{ rel: "canonical", href: canonical("/") }],
   }),
   component: Index,
 });

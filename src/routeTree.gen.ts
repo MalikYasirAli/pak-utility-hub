@@ -10,17 +10,31 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CvMakerRouteImport } from './routes/cv-maker'
 import { Route as FilesRouteImport } from './routes/files'
 import { Route as ImageToPdfRouteImport } from './routes/image-to-pdf'
 import { Route as PdfToolsRouteImport } from './routes/pdf-tools'
 import { Route as PhotoResizeRouteImport } from './routes/photo-resize'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QrScannerRouteImport } from './routes/qr-scanner'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TermsRouteImport } from './routes/terms'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CvMakerRoute = CvMakerRouteImport.update({
@@ -48,6 +62,11 @@ const PhotoResizeRoute = PhotoResizeRouteImport.update({
   path: '/photo-resize',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QrScannerRoute = QrScannerRouteImport.update({
   id: '/qr-scanner',
   path: '/qr-scanner',
@@ -58,80 +77,113 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/cv-maker': typeof CvMakerRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
   '/pdf-tools': typeof PdfToolsRoute
   '/photo-resize': typeof PhotoResizeRoute
+  '/privacy': typeof PrivacyRoute
   '/qr-scanner': typeof QrScannerRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/cv-maker': typeof CvMakerRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
   '/pdf-tools': typeof PdfToolsRoute
   '/photo-resize': typeof PhotoResizeRoute
+  '/privacy': typeof PrivacyRoute
   '/qr-scanner': typeof QrScannerRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/cv-maker': typeof CvMakerRoute
   '/files': typeof FilesRoute
   '/image-to-pdf': typeof ImageToPdfRoute
   '/pdf-tools': typeof PdfToolsRoute
   '/photo-resize': typeof PhotoResizeRoute
+  '/privacy': typeof PrivacyRoute
   '/qr-scanner': typeof QrScannerRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/contact'
     | '/cv-maker'
     | '/files'
     | '/image-to-pdf'
     | '/pdf-tools'
     | '/photo-resize'
+    | '/privacy'
     | '/qr-scanner'
     | '/settings'
+    | '/terms'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/contact'
     | '/cv-maker'
     | '/files'
     | '/image-to-pdf'
     | '/pdf-tools'
     | '/photo-resize'
+    | '/privacy'
     | '/qr-scanner'
     | '/settings'
+    | '/terms'
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/contact'
     | '/cv-maker'
     | '/files'
     | '/image-to-pdf'
     | '/pdf-tools'
     | '/photo-resize'
+    | '/privacy'
     | '/qr-scanner'
     | '/settings'
+    | '/terms'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  ContactRoute: typeof ContactRoute
   CvMakerRoute: typeof CvMakerRoute
   FilesRoute: typeof FilesRoute
   ImageToPdfRoute: typeof ImageToPdfRoute
   PdfToolsRoute: typeof PdfToolsRoute
   PhotoResizeRoute: typeof PhotoResizeRoute
+  PrivacyRoute: typeof PrivacyRoute
   QrScannerRoute: typeof QrScannerRoute
   SettingsRoute: typeof SettingsRoute
+  TermsRoute: typeof TermsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +193,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cv-maker': {
@@ -178,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PhotoResizeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/qr-scanner': {
       id: '/qr-scanner'
       path: '/qr-scanner'
@@ -192,18 +265,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  ContactRoute: ContactRoute,
   CvMakerRoute: CvMakerRoute,
   FilesRoute: FilesRoute,
   ImageToPdfRoute: ImageToPdfRoute,
   PdfToolsRoute: PdfToolsRoute,
   PhotoResizeRoute: PhotoResizeRoute,
+  PrivacyRoute: PrivacyRoute,
   QrScannerRoute: QrScannerRoute,
   SettingsRoute: SettingsRoute,
+  TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
