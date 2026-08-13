@@ -1,6 +1,9 @@
 // Central site constants — change these in one place.
 export const SITE_URL = "https://pak-utility-hub-v2vp.vercel.app";
 
+// Google Analytics 4 measurement ID for the Pak Utility Hub website.
+export const GA_MEASUREMENT_ID = "G-466L38BPSS";
+
 // Placeholder contact address. Replace with your real inbox when ready.
 export const CONTACT_EMAIL = "contact@example.com";
 
