@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -23,7 +24,9 @@ export const Route = createFileRoute("/settings")({
       },
       { property: "og:title", content: "Settings — Pak Utility Tools" },
       { property: "og:description", content: "Theme, language, about and privacy settings." },
+      { property: "og:url", content: canonical("/settings") },
     ],
+    links: [{ rel: "canonical", href: canonical("/settings") }],
   }),
   component: SettingsPage,
 });

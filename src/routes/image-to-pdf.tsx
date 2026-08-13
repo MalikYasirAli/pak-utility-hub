@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -22,7 +23,9 @@ export const Route = createFileRoute("/image-to-pdf")({
       },
       { property: "og:title", content: "Image to PDF Converter" },
       { property: "og:description", content: "Turn photos into a single compressed PDF, free." },
+      { property: "og:url", content: canonical("/image-to-pdf") },
     ],
+    links: [{ rel: "canonical", href: canonical("/image-to-pdf") }],
   }),
   component: ImageToPdfPage,
 });

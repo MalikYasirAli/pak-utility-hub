@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -19,7 +20,9 @@ export const Route = createFileRoute("/qr-scanner")({
       },
       { property: "og:title", content: "QR Code Scanner" },
       { property: "og:description", content: "Scan or upload QR codes right in your browser." },
+      { property: "og:url", content: canonical("/qr-scanner") },
     ],
+    links: [{ rel: "canonical", href: canonical("/qr-scanner") }],
   }),
   component: QrScannerPage,
 });

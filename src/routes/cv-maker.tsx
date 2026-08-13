@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -28,7 +29,9 @@ export const Route = createFileRoute("/cv-maker")({
       },
       { property: "og:title", content: "CV Maker — Pak Utility Tools" },
       { property: "og:description", content: "Build and download a professional CV as PDF, free." },
+      { property: "og:url", content: canonical("/cv-maker") },
     ],
+    links: [{ rel: "canonical", href: canonical("/cv-maker") }],
   }),
   component: CvMakerPage,
 });

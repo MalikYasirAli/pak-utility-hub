@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -24,7 +25,9 @@ export const Route = createFileRoute("/pdf-tools")({
       },
       { property: "og:title", content: "PDF Tools — Pak Utility Tools" },
       { property: "og:description", content: "Merge, split, compress and convert PDFs for free." },
+      { property: "og:url", content: canonical("/pdf-tools") },
     ],
+    links: [{ rel: "canonical", href: canonical("/pdf-tools") }],
   }),
   component: PdfToolsPage,
 });

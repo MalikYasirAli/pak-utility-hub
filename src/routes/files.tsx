@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -24,7 +25,9 @@ export const Route = createFileRoute("/files")({
       },
       { property: "og:title", content: "My Files — Pak Utility Tools" },
       { property: "og:description", content: "Your saved PDFs, photos and CVs, stored on device." },
+      { property: "og:url", content: canonical("/files") },
     ],
+    links: [{ rel: "canonical", href: canonical("/files") }],
   }),
   component: FilesPage,
 });
