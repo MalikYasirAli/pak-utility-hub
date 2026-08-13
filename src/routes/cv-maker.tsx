@@ -1,4 +1,6 @@
 import { canonical } from "@/lib/site";
+import { ToolContent, faqJsonLd } from "@/components/ToolContent";
+import { toolContent } from "@/lib/tool-content";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -30,6 +32,12 @@ export const Route = createFileRoute("/cv-maker")({
       { property: "og:title", content: "CV Maker — Pak Utility Tools" },
       { property: "og:description", content: "Build and download a professional CV as PDF, free." },
       { property: "og:url", content: canonical("/cv-maker") },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(faqJsonLd(toolContent.cvMaker.faqs)),
+      },
     ],
     links: [{ rel: "canonical", href: canonical("/cv-maker") }],
   }),
@@ -272,6 +280,11 @@ function CvMakerPage() {
       </div>
 
       {preview && <CvPreview cv={cv} />}
+      <ToolContent
+        intro={toolContent.cvMaker.intro}
+        steps={toolContent.cvMaker.steps}
+        faqs={toolContent.cvMaker.faqs}
+      />
     </AppShell>
   );
 }

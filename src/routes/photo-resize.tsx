@@ -1,4 +1,6 @@
 import { canonical } from "@/lib/site";
+import { ToolContent, faqJsonLd } from "@/components/ToolContent";
+import { toolContent } from "@/lib/tool-content";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -31,6 +33,12 @@ export const Route = createFileRoute("/photo-resize")({
       { property: "og:title", content: "Photo Resize & Compress" },
       { property: "og:description", content: "Resize and compress any photo in your browser." },
       { property: "og:url", content: canonical("/photo-resize") },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(faqJsonLd(toolContent.photoResize.faqs)),
+      },
     ],
     links: [{ rel: "canonical", href: canonical("/photo-resize") }],
   }),
@@ -244,6 +252,11 @@ function PhotoResizePage() {
           </Button>
         </div>
       )}
+      <ToolContent
+        intro={toolContent.photoResize.intro}
+        steps={toolContent.photoResize.steps}
+        faqs={toolContent.photoResize.faqs}
+      />
     </AppShell>
   );
 }
