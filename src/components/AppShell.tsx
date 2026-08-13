@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { FolderOpen, Home, Settings as SettingsIcon, ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSettings } from "@/lib/settings";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export function AppShell({
   children,
@@ -45,7 +46,10 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 pb-28 pt-4">{children}</main>
+      <main className="mx-auto max-w-3xl px-4 pb-28 pt-4">
+        {children}
+        <SiteFooter />
+      </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/95 backdrop-blur">
         <div className="mx-auto grid max-w-3xl grid-cols-3">
