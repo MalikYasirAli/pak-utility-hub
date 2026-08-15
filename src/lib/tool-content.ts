@@ -1,10 +1,120 @@
 export type Faq = { q: string; a: string };
-export type ToolInfo = { intro: string; steps: string[]; faqs: Faq[] };
+export type ToolKey = "imageToPdf" | "pdfTools" | "photoResize" | "cvMaker" | "qrScanner";
+export type ToolInfo = {
+  heading: string;
+  intro: string;
+  steps: string[];
+  features: { title: string; body: string }[];
+  useCases: string[];
+  privacy: string;
+  cta: string;
+  faqs: Faq[];
+};
 
-export const toolContent: Record<
-  "imageToPdf" | "pdfTools" | "photoResize" | "cvMaker" | "qrScanner",
-  ToolInfo
-> = {
+export const toolMeta: Record<ToolKey, { path: string; name: string; blurb: string }> = {
+  imageToPdf: {
+    heading: "Image to PDF converter — JPG and PNG to PDF in your browser",
+    features: [
+      { title: "Multi-page ordering", body: "Add as many pictures as you need and move each one up or down until the page order matches the document you are recreating." },
+      { title: "Automatic A4 page fitting", body: "Every image is centred on an A4 page with its aspect ratio preserved, so portrait scans and landscape screenshots both stay undistorted." },
+      { title: "Optional compression", body: "A single switch re-encodes the pictures before they enter the PDF, which is the difference between a 20 MB email attachment and a 2 MB one." },
+      { title: "Custom file name", body: "Name the document before you generate it so the downloaded file is already labelled for the office, university or portal you are sending it to." },
+    ],
+    useCases: [
+      "Combining photos of a CNIC, passport or degree into one attachment for an online application.",
+      "Turning phone photos of printed forms into a PDF a scanner would normally produce.",
+      "Bundling receipts or bills into a single monthly expense document.",
+      "Sending several design mockups or screenshots to a client as one reviewable file.",
+    ],
+    privacy: "Conversion uses an open-source PDF library that runs inside the browser tab. The pictures are never uploaded, there is no account, and the finished PDF is stored only in your own browser storage until you delete it.",
+    cta: "Ready to convert? Add your first image above and download the PDF in seconds.",
+    path: "/image-to-pdf",
+    name: "Image to PDF",
+    blurb: "Turn JPG, PNG or WebP pictures into one ordered PDF document.",
+  },
+  pdfTools: {
+    heading: "Free online PDF tools — merge, split, compress and convert",
+    features: [
+      { title: "Merge in your chosen order", body: "Add several PDFs and they are joined in the order you select them, keeping the internal page order of each file." },
+      { title: "Page-range split", body: "Enter a range such as 2-5 and get a new PDF with only those pages, leaving the source file untouched." },
+      { title: "Quality-based compression", body: "Scanned pages are re-rendered at a quality you control, which is where the biggest size reductions come from." },
+      { title: "PDF to images", body: "Each page is rendered as a JPEG you can download separately — handy when a portal only accepts pictures." },
+    ],
+    useCases: [
+      "Merging a covering letter, CV and certificates into one application PDF.",
+      "Extracting only the pages of a contract that need signing.",
+      "Shrinking a scanned document that is too large for an upload limit.",
+      "Pulling a single page out of a report to share as an image in a chat.",
+    ],
+    privacy: "All four operations run locally with pdf-lib and pdf.js in your browser. Nothing is transmitted to a server, so confidential contracts and identity documents stay on your device.",
+    cta: "Pick the tab you need above, add your file, and download the result right away.",
+    path: "/pdf-tools",
+    name: "PDF Tools",
+    blurb: "Merge, split, compress PDFs and export pages as images.",
+  },
+  photoResize: {
+    heading: "Resize and compress photos online — exact pixel sizes",
+    features: [
+      { title: "Preset and custom sizes", body: "Choose passport, CNIC, HD, Full HD or Instagram square, or type any width and height in pixels." },
+      { title: "Aspect ratio lock", body: "Keep the lock on and the second dimension follows automatically, so faces and text are never stretched." },
+      { title: "Live file-size feedback", body: "The result panel shows the new size in kilobytes, so you can retry at a lower quality until you fit an upload limit." },
+      { title: "Quality slider", body: "Trade sharpness against file size in 5% steps instead of guessing with a fixed export setting." },
+    ],
+    useCases: [
+      "Meeting the strict photo dimensions of government and university application forms.",
+      "Getting a picture under a 100 KB or 200 KB upload cap.",
+      "Preparing lighter images so a website or product listing loads faster.",
+      "Cropping-free downscaling of camera photos before sharing them on WhatsApp or email.",
+    ],
+    privacy: "Resizing happens on an HTML canvas inside your browser. The original file is never modified and never leaves the device; only the copy you download exists afterwards.",
+    cta: "Upload a photo above, choose a size, and download the resized version instantly.",
+    path: "/photo-resize",
+    name: "Photo Resize",
+    blurb: "Resize and compress photos to exact pixel sizes or presets.",
+  },
+  cvMaker: {
+    heading: "Free online CV maker — build and download a professional CV",
+    features: [
+      { title: "Complete section set", body: "Personal info, summary, education, experience, skills, languages and references, each with add and remove controls." },
+      { title: "Three templates", body: "Modern, Classic and Minimal layouts render the same data in different styles without retyping anything." },
+      { title: "Live preview", body: "See the page as it will print before you export, so you can tighten wording that overflows." },
+      { title: "Saved draft", body: "Your entries stay in browser storage, so you can close the tab and continue the CV later." },
+    ],
+    useCases: [
+      "Writing a first CV for a job or internship application in Pakistan or abroad.",
+      "Refreshing an existing CV quickly when a vacancy closes the same week.",
+      "Producing a formal, single-column CV for government or academic applications.",
+      "Keeping several versions by exporting a PDF for each role you target.",
+    ],
+    privacy: "Your name, contact details and employment history are held in your browser's local storage and the PDF is generated on your device with jsPDF. Nothing is submitted to any server and there is no sign-up.",
+    cta: "Start with your personal details above and download a print-ready CV PDF when you are done.",
+    path: "/cv-maker",
+    name: "CV Maker",
+    blurb: "Build a professional CV section by section and export a PDF.",
+  },
+  qrScanner: {
+    heading: "Online QR code scanner — camera or image upload",
+    features: [
+      { title: "Live camera scanning", body: "The rear camera is used where available and frames are decoded continuously until a code is found." },
+      { title: "Image upload fallback", body: "No camera or a code already saved as a screenshot? Upload the picture and it is decoded the same way." },
+      { title: "Copy and open", body: "Decoded text can be copied in one tap, and web addresses get an explicit open-link button." },
+      { title: "Works on any text payload", body: "Wi-Fi details, contact cards, payment strings and plain text are all shown exactly as encoded." },
+    ],
+    useCases: [
+      "Reading a QR code printed on a poster, bill or restaurant menu.",
+      "Decoding a code from a screenshot someone sent you.",
+      "Checking where a code actually points before opening it on your phone.",
+      "Copying a Wi-Fi password or reference number encoded in a code.",
+    ],
+    privacy: "Camera frames are analysed by the open-source jsQR library inside the page and are never recorded, stored or uploaded. Camera access is requested only when you press start and stops as soon as you leave or press stop.",
+    cta: "Press start camera above, or upload a QR image, and read the result immediately.",
+    path: "/qr-scanner",
+    name: "QR Scanner",
+    blurb: "Scan QR codes with the camera or read them from an image.",
+  },
+};
+
+export const toolContent: Record<ToolKey, ToolInfo> = {
   imageToPdf: {
     intro:
       "The Image to PDF tool turns one or more pictures — photos of documents, scans, receipts or screenshots — into a single PDF file. You can arrange the pages in the order you want, remove any picture you no longer need, give the document a file name, and optionally compress the images so the PDF is easier to email or upload. Everything is done by your browser on your own device.",
