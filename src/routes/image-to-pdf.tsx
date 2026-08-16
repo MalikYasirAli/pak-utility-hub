@@ -201,11 +201,7 @@ function ImageToPdfPage() {
           </div>
         </div>
       )}
-      <ToolContent
-        intro={toolContent.imageToPdf.intro}
-        steps={toolContent.imageToPdf.steps}
-        faqs={toolContent.imageToPdf.faqs}
-      />
+      <ToolContent tool="imageToPdf" />
     </AppShell>
   );
 }

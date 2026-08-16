@@ -200,11 +200,7 @@ function QrScannerPage() {
           </div>
         </div>
       )}
-      <ToolContent
-        intro={toolContent.qrScanner.intro}
-        steps={toolContent.qrScanner.steps}
-        faqs={toolContent.qrScanner.faqs}
-      />
+      <ToolContent tool="qrScanner" />
     </AppShell>
   );
 }
