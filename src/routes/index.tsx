@@ -64,6 +64,86 @@ function Index() {
           </Link>
         ))}
       </div>
+
+      <section className="mt-10 space-y-6 text-sm leading-relaxed">
+        <div>
+          <h2 className="text-lg font-bold">What is Pak Utility Hub?</h2>
+          <p className="mt-2 text-muted-foreground">
+            Pak Utility Hub is a free collection of everyday document and image tools that run
+            entirely in your web browser. There is nothing to install and no account to create:
+            open a tool, add your file, and download the result. The tools were built for the
+            paperwork people deal with most — application forms, scanned documents, ID photos,
+            CVs and QR codes — and they work the same on a phone, tablet or desktop. The interface
+            is available in English and Urdu.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-lg font-bold">The five tools</h2>
+          <ul className="mt-3 space-y-2 text-muted-foreground">
+            <li>
+              <Link className="font-semibold text-foreground hover:text-primary" to="/image-to-pdf">
+                Image to PDF
+              </Link>{" "}
+              — combine JPG, PNG or WebP pictures into one ordered PDF, with optional compression.
+            </li>
+            <li>
+              <Link className="font-semibold text-foreground hover:text-primary" to="/pdf-tools">
+                PDF Tools
+              </Link>{" "}
+              — merge PDFs, split a page range, compress a large file, or export pages as images.
+            </li>
+            <li>
+              <Link className="font-semibold text-foreground hover:text-primary" to="/photo-resize">
+                Photo Resize
+              </Link>{" "}
+              — set exact pixel dimensions or a preset such as passport size, and control quality.
+            </li>
+            <li>
+              <Link className="font-semibold text-foreground hover:text-primary" to="/cv-maker">
+                CV Maker
+              </Link>{" "}
+              — fill in each CV section, choose a template, and download a print-ready PDF.
+            </li>
+            <li>
+              <Link className="font-semibold text-foreground hover:text-primary" to="/qr-scanner">
+                QR Scanner
+              </Link>{" "}
+              — read a QR code with your camera or from a saved image, then copy or open it.
+            </li>
+          </ul>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <h2 className="text-base font-bold">Your files stay on your device</h2>
+          <p className="mt-2 text-muted-foreground">
+            Every conversion, resize and export happens locally using open-source libraries loaded
+            into the page. Files are not uploaded to a server, and anything you generate is kept in
+            your browser's own storage under{" "}
+            <Link className="font-medium text-foreground hover:text-primary" to="/files">
+              My Files
+            </Link>{" "}
+            until you delete it. Read more in our{" "}
+            <Link className="font-medium text-foreground hover:text-primary" to="/privacy">
+              Privacy Policy
+            </Link>
+            ,{" "}
+            <Link className="font-medium text-foreground hover:text-primary" to="/terms">
+              Terms of Use
+            </Link>{" "}
+            or{" "}
+            <Link className="font-medium text-foreground hover:text-primary" to="/about">
+              About
+            </Link>{" "}
+            page — questions are welcome on the{" "}
+            <Link className="font-medium text-foreground hover:text-primary" to="/contact">
+              Contact
+            </Link>{" "}
+            page.
+          </p>
+        </div>
+      </section>
     </AppShell>
   );
 }
+
