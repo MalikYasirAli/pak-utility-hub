@@ -280,11 +280,7 @@ function CvMakerPage() {
       </div>
 
       {preview && <CvPreview cv={cv} />}
-      <ToolContent
-        intro={toolContent.cvMaker.intro}
-        steps={toolContent.cvMaker.steps}
-        faqs={toolContent.cvMaker.faqs}
-      />
+      <ToolContent tool="cvMaker" />
     </AppShell>
   );
 }

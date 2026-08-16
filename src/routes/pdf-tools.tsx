@@ -73,11 +73,7 @@ function PdfToolsPage() {
       >
         <FileImage className="size-5 text-primary" /> Images to PDF
       </Link>
-      <ToolContent
-        intro={toolContent.pdfTools.intro}
-        steps={toolContent.pdfTools.steps}
-        faqs={toolContent.pdfTools.faqs}
-      />
+      <ToolContent tool="pdfTools" />
     </AppShell>
   );
 }

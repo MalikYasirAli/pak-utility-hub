@@ -252,11 +252,7 @@ function PhotoResizePage() {
           </Button>
         </div>
       )}
-      <ToolContent
-        intro={toolContent.photoResize.intro}
-        steps={toolContent.photoResize.steps}
-        faqs={toolContent.photoResize.faqs}
-      />
+      <ToolContent tool="photoResize" />
     </AppShell>
   );
 }
