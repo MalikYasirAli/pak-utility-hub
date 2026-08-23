@@ -69,9 +69,7 @@ function ContactPage() {
           >
             {CONTACT_EMAIL}
           </a>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Placeholder address — replace it with your real inbox when available.
-          </p>
+          
         </div>
 
         <form
