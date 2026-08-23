@@ -48,14 +48,11 @@ export type CvCustomization = {
   pageColor: [number, number, number];
   textColor: [number, number, number];
   headingColor: [number, number, number];
-
   nameSize: number;
   headingSize: number;
   bodySize: number;
-
   textAlign: CvTextAlign;
   positionMode: CvPositionMode;
-
   offsetX: number;
   offsetY: number;
 };
@@ -64,14 +61,11 @@ export const defaultCvCustomization: CvCustomization = {
   pageColor: [255, 255, 255],
   textColor: [30, 30, 30],
   headingColor: [40, 60, 90],
-
   nameSize: 24,
   headingSize: 11.5,
   bodySize: 10,
-
   textAlign: "left",
   positionMode: "auto",
-
   offsetX: 0,
   offsetY: 0,
 };
@@ -131,7 +125,7 @@ export type CvData = {
 };
 
 export const newEntry = (): CvEntry => ({
-  id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
   a: "",
   b: "",
   c: "",
@@ -163,7 +157,15 @@ export const emptyCv = (): CvData => ({
   },
 });
 
-const accents: Record<CvTemplate, [number, number, number]> = {
+/*
+ * Each template has its own professional accent.
+ * The actual PDF layout also changes according
+ * to the selected template.
+ */
+const accents: Record<
+  CvTemplate,
+  [number, number, number]
+> = {
   classic: [40, 60, 90],
   modern: [21, 128, 96],
   minimal: [55, 55, 55],
@@ -195,252 +197,696 @@ const accents: Record<CvTemplate, [number, number, number]> = {
   "modern-executive": [30, 75, 105],
 };
 
-const getCustomization = (cv: CvData): CvCustomization => ({
+const getCustomization = (
+  cv: CvData,
+): CvCustomization => ({
   ...defaultCvCustomization,
   ...(cv.customization ?? {}),
 });
 
-const rgb = (value: [number, number, number]) => value;
+const splitItems = (value: string) =>
+  value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 
-export function cvToPdfBlob(cv: CvData): Blob {
+const isFilled = (entry: CvEntry) =>
+  Boolean(
+    entry.a ||
+      entry.b ||
+      entry.c ||
+      entry.d,
+  );
+
+export function cvToPdfBlob(
+  cv: CvData,
+): Blob {
   const doc = new jsPDF({
     unit: "pt",
     format: "a4",
   });
 
-  const pageW = doc.internal.pageSize.getWidth();
-  const pageH = doc.internal.pageSize.getHeight();
+  const pageW =
+    doc.internal.pageSize.getWidth();
 
-  const customization = getCustomization(cv);
+  const pageH =
+    doc.internal.pageSize.getHeight();
+
+  const customization =
+    getCustomization(cv);
+
+  const accent =
+    accents[cv.template] ??
+    accents.modern;
 
   const margin = 48;
-  const maxW = pageW - margin * 2;
-
-  const accent = accents[cv.template] ?? accents.modern;
+  const contentW =
+    pageW - margin * 2;
 
   let y = margin;
 
-  const applyPageBackground = () => {
-    const [r, g, b] = rgb(customization.pageColor);
+  const addPage = () => {
+    doc.addPage();
+    y = margin;
 
-    doc.setFillColor(r, g, b);
-    doc.rect(0, 0, pageW, pageH, "F");
+    const bg =
+      customization.pageColor;
+
+    doc.setFillColor(
+      bg[0],
+      bg[1],
+      bg[2],
+    );
+
+    doc.rect(
+      0,
+      0,
+      pageW,
+      pageH,
+      "F",
+    );
   };
 
-  applyPageBackground();
-
-  const ensure = (needed: number) => {
-    if (y + needed > pageH - margin) {
-      doc.addPage();
-      applyPageBackground();
-      y = margin;
+  const ensureSpace = (
+    height: number,
+  ) => {
+    if (
+      y + height >
+      pageH - margin
+    ) {
+      addPage();
     }
   };
 
-  const getX = () => {
-    if (customization.positionMode === "manual") {
-      return margin + customization.offsetX;
-    }
+  const drawBackground = () => {
+    const bg =
+      customization.pageColor;
 
-    return margin;
+    doc.setFillColor(
+      bg[0],
+      bg[1],
+      bg[2],
+    );
+
+    doc.rect(
+      0,
+      0,
+      pageW,
+      pageH,
+      "F",
+    );
   };
 
-  const text = (
+  drawBackground();
+
+  const getTextX = () => {
+    if (
+      customization.textAlign ===
+      "center"
+    ) {
+      return pageW / 2;
+    }
+
+    if (
+      customization.textAlign ===
+      "right"
+    ) {
+      return (
+        pageW -
+        margin +
+        customization.offsetX
+      );
+    }
+
+    return (
+      margin +
+      customization.offsetX
+    );
+  };
+
+  const drawText = (
     value: string,
     options: {
       size?: number;
-      style?: "normal" | "bold" | "italic";
+      bold?: boolean;
+      italic?: boolean;
       color?: [number, number, number];
       gap?: number;
     } = {},
   ) => {
     if (!value) return;
 
-    const size = options.size ?? customization.bodySize;
-    const style = options.style ?? "normal";
-    const color = options.color ?? customization.textColor;
-    const gap = options.gap ?? 4;
+    const size =
+      options.size ??
+      customization.bodySize;
 
-    doc.setFont("helvetica", style);
+    const color =
+      options.color ??
+      customization.textColor;
+
+    const style =
+      options.bold
+        ? "bold"
+        : options.italic
+          ? "italic"
+          : "normal";
+
+    doc.setFont(
+      "helvetica",
+      style,
+    );
+
     doc.setFontSize(size);
-    doc.setTextColor(color[0], color[1], color[2]);
 
-    const lines = doc.splitTextToSize(value, maxW) as string[];
+    doc.setTextColor(
+      color[0],
+      color[1],
+      color[2],
+    );
+
+    const lines =
+      doc.splitTextToSize(
+        value,
+        contentW,
+      ) as string[];
 
     for (const line of lines) {
-      ensure(size + 5);
+      ensureSpace(size + 8);
 
-      const x = getX();
+      const x = getTextX();
 
-      if (customization.textAlign === "center") {
-        doc.text(line, pageW / 2, y + customization.offsetY, {
-          align: "center",
-        });
-      } else if (customization.textAlign === "right") {
+      const optionsText =
+        customization.textAlign ===
+        "center"
+          ? { align: "center" as const }
+          : customization.textAlign ===
+              "right"
+            ? { align: "right" as const }
+            : undefined;
+
+      if (optionsText) {
         doc.text(
           line,
-          pageW - margin + customization.offsetX,
-          y + customization.offsetY,
-          { align: "right" },
+          x,
+          y +
+            customization.offsetY,
+          optionsText,
         );
       } else {
-        doc.text(line, x, y + customization.offsetY);
+        doc.text(
+          line,
+          x,
+          y +
+            customization.offsetY,
+        );
       }
 
       y += size + 3;
     }
 
-    y += gap;
+    y +=
+      options.gap ??
+      4;
   };
 
-  const heading = (label: string) => {
-    if (!label) return;
+  const sectionHeading = (
+    label: string,
+  ) => {
+    ensureSpace(38);
 
-    ensure(36);
+    y += 7;
 
-    y += 6;
+    doc.setFont(
+      "helvetica",
+      "bold",
+    );
 
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(customization.headingSize);
+    doc.setFontSize(
+      customization.headingSize,
+    );
 
-    const color = customization.headingColor;
+    const color =
+      customization.headingColor;
 
-    doc.setTextColor(color[0], color[1], color[2]);
+    doc.setTextColor(
+      color[0],
+      color[1],
+      color[2],
+    );
 
-    const headingY = y + customization.offsetY;
+    const x =
+      getTextX();
 
-    if (customization.textAlign === "center") {
-      doc.text(label.toUpperCase(), pageW / 2, headingY, {
-        align: "center",
-      });
-    } else if (customization.textAlign === "right") {
+    const headingOptions =
+      customization.textAlign ===
+      "center"
+        ? {
+            align:
+              "center" as const,
+          }
+        : customization.textAlign ===
+            "right"
+          ? {
+              align:
+                "right" as const,
+            }
+          : undefined;
+
+    if (headingOptions) {
       doc.text(
         label.toUpperCase(),
-        pageW - margin + customization.offsetX,
-        headingY,
-        { align: "right" },
+        x,
+        y +
+          customization.offsetY,
+        headingOptions,
       );
     } else {
       doc.text(
         label.toUpperCase(),
-        margin + customization.offsetX,
-        headingY,
+        x,
+        y +
+          customization.offsetY,
       );
     }
 
     y += 7;
 
-    doc.setDrawColor(color[0], color[1], color[2]);
+    doc.setDrawColor(
+      color[0],
+      color[1],
+      color[2],
+    );
 
     doc.setLineWidth(
-      cv.template === "minimal" ||
-        cv.template === "minimal-professional"
+      cv.template ===
+        "minimal-professional"
         ? 0.4
-        : 1,
+        : 0.8,
     );
 
     doc.line(
-      margin + customization.offsetX,
-      y + customization.offsetY,
-      pageW - margin + customization.offsetX,
-      y + customization.offsetY,
+      margin +
+        customization.offsetX,
+      y,
+      pageW -
+        margin +
+        customization.offsetX,
+      y,
     );
 
-    y += 14;
+    y += 13;
   };
 
+  const contactText = [
+    cv.phone,
+    cv.email,
+    cv.location,
+    cv.website,
+  ]
+    .filter(Boolean)
+    .join("  |  ");
+
+  /*
+   * HEADER
+   */
+
   const drawHeader = () => {
-    const headerAlign = customization.textAlign;
+    const template =
+      cv.template;
 
-    if (
-      cv.template === "modern" ||
-      cv.template === "professional-classic" ||
-      cv.template === "executive" ||
-      cv.template === "corporate" ||
-      cv.template === "modern-business" ||
-      cv.template === "modern-executive"
-    ) {
-      doc.setFillColor(accent[0], accent[1], accent[2]);
+    const isSidebar =
+      template === "sidebar" ||
+      template ===
+        "modern-sidebar" ||
+      template ===
+        "two-column";
 
-      doc.rect(0, 0, pageW, 96, "F");
+    const isBoldHeader =
+      template ===
+        "bold-header" ||
+      template ===
+        "executive" ||
+      template ===
+        "modern-executive";
 
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(customization.nameSize);
+    const isPremium =
+      template === "premium" ||
+      template === "elegant";
 
-      const name = cv.name || "Your Name";
+    if (isSidebar) {
+      const sidebarW =
+        155;
 
-      if (headerAlign === "center") {
-        doc.text(name, pageW / 2, 48, {
-          align: "center",
-        });
-      } else if (headerAlign === "right") {
-        doc.text(name, pageW - margin, 48, {
-          align: "right",
-        });
-      } else {
-        doc.text(name, margin + customization.offsetX, 48);
-      }
+      doc.setFillColor(
+        accent[0],
+        accent[1],
+        accent[2],
+      );
+
+      doc.rect(
+        0,
+        0,
+        sidebarW,
+        pageH,
+        "F",
+      );
+
+      doc.setTextColor(
+        255,
+        255,
+        255,
+      );
+
+      doc.setFont(
+        "helvetica",
+        "bold",
+      );
+
+      doc.setFontSize(18);
+
+      doc.text(
+        cv.name ||
+          "Your Name",
+        24,
+        45,
+        {
+          maxWidth:
+            sidebarW - 48,
+        },
+      );
 
       if (cv.title) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(12);
+        doc.setFont(
+          "helvetica",
+          "normal",
+        );
 
-        if (headerAlign === "center") {
-          doc.text(cv.title, pageW / 2, 68, {
-            align: "center",
-          });
-        } else if (headerAlign === "right") {
-          doc.text(cv.title, pageW - margin, 68, {
-            align: "right",
-          });
-        } else {
-          doc.text(
-            cv.title,
-            margin + customization.offsetX,
-            68,
-          );
-        }
+        doc.setFontSize(9);
+
+        doc.text(
+          cv.title,
+          24,
+          65,
+          {
+            maxWidth:
+              sidebarW - 48,
+          },
+        );
       }
 
-      const contact = [
+      let sideY = 105;
+
+      const sideItems = [
         cv.phone,
         cv.email,
         cv.location,
         cv.website,
-      ]
-        .filter(Boolean)
-        .join("  |  ");
+      ].filter(Boolean);
 
-      if (contact) {
+      doc.setFontSize(8);
+
+      for (const item of sideItems) {
+        const lines =
+          doc.splitTextToSize(
+            item,
+            sidebarW - 48,
+          ) as string[];
+
+        doc.text(
+          lines,
+          24,
+          sideY,
+        );
+
+        sideY +=
+          lines.length * 11 +
+          7;
+      }
+
+      if (splitItems(cv.skills).length) {
+        doc.setFont(
+          "helvetica",
+          "bold",
+        );
+
         doc.setFontSize(9);
 
-        if (headerAlign === "center") {
-          doc.text(contact, pageW / 2, 85, {
-            align: "center",
-          });
-        } else if (headerAlign === "right") {
-          doc.text(contact, pageW - margin, 85, {
-            align: "right",
-          });
-        } else {
+        doc.text(
+          "SKILLS",
+          24,
+          sideY + 10,
+        );
+
+        sideY += 27;
+
+        doc.setFont(
+          "helvetica",
+          "normal",
+        );
+
+        for (const skill of splitItems(
+          cv.skills,
+        ).slice(0, 8)) {
           doc.text(
-            contact,
-            margin + customization.offsetX,
-            85,
+            `• ${skill}`,
+            24,
+            sideY,
+            {
+              maxWidth:
+                sidebarW - 40,
+            },
           );
+
+          sideY += 12;
         }
       }
 
-      y = 128;
+      y = 40;
+
+      const oldMargin =
+        margin;
+
+      void oldMargin;
+
+      return {
+        sidebarW,
+      };
+    }
+
+    if (isBoldHeader) {
+      doc.setFillColor(
+        accent[0],
+        accent[1],
+        accent[2],
+      );
+
+      doc.rect(
+        0,
+        0,
+        pageW,
+        120,
+        "F",
+      );
+
+      doc.setTextColor(
+        255,
+        255,
+        255,
+      );
+
+      doc.setFont(
+        "helvetica",
+        "bold",
+      );
+
+      doc.setFontSize(
+        customization.nameSize,
+      );
+
+      const headerX =
+        customization.textAlign ===
+        "center"
+          ? pageW / 2
+          : customization.textAlign ===
+              "right"
+            ? pageW - margin
+            : margin;
+
+      const align =
+        customization.textAlign ===
+        "center"
+          ? "center"
+          : customization.textAlign ===
+              "right"
+            ? "right"
+            : "left";
+
+      doc.text(
+        cv.name ||
+          "Your Name",
+        headerX,
+        48,
+        {
+          align,
+        },
+      );
+
+      if (cv.title) {
+        doc.setFont(
+          "helvetica",
+          "normal",
+        );
+
+        doc.setFontSize(12);
+
+        doc.text(
+          cv.title,
+          headerX,
+          69,
+          {
+            align,
+          },
+        );
+      }
+
+      if (contactText) {
+        doc.setFontSize(8.5);
+
+        doc.text(
+          contactText,
+          headerX,
+          91,
+          {
+            align,
+            maxWidth:
+              pageW - 96,
+          },
+        );
+      }
+
+      y = 148;
+
       return;
     }
 
-    doc.setFont("helvetica", "bold");
+    /*
+     * Premium / elegant header
+     */
+    if (isPremium) {
+      doc.setDrawColor(
+        accent[0],
+        accent[1],
+        accent[2],
+      );
+
+      doc.setLineWidth(2);
+
+      doc.line(
+        margin,
+        y,
+        pageW - margin,
+        y,
+      );
+
+      y += 24;
+
+      doc.setFont(
+        "helvetica",
+        "bold",
+      );
+
+      doc.setFontSize(
+        customization.nameSize + 2,
+      );
+
+      doc.setTextColor(
+        accent[0],
+        accent[1],
+        accent[2],
+      );
+
+      doc.text(
+        cv.name ||
+          "Your Name",
+        getTextX(),
+        y,
+        customization.textAlign ===
+          "center"
+          ? {
+              align:
+                "center",
+            }
+          : customization.textAlign ===
+              "right"
+            ? {
+                align:
+                  "right",
+              }
+            : undefined,
+      );
+
+      y += 21;
+
+      if (cv.title) {
+        drawText(
+          cv.title,
+          {
+            size: 11,
+            color: [
+              90,
+              90,
+              90,
+            ],
+            gap: 2,
+          },
+        );
+      }
+
+      if (contactText) {
+        drawText(
+          contactText,
+          {
+            size: 8.5,
+            color: [
+              100,
+              100,
+              100,
+            ],
+            gap: 5,
+          },
+        );
+      }
+
+      doc.setDrawColor(
+        accent[0],
+        accent[1],
+        accent[2],
+      );
+
+      doc.setLineWidth(0.8);
+
+      doc.line(
+        margin,
+        y,
+        pageW - margin,
+        y,
+      );
+
+      y += 15;
+
+      return;
+    }
+
+    /*
+     * Standard professional header
+     */
+    doc.setFont(
+      "helvetica",
+      "bold",
+    );
+
     doc.setFontSize(
-      cv.template === "classic"
-        ? 22
-        : customization.nameSize,
+      customization.nameSize,
     );
 
     doc.setTextColor(
@@ -449,90 +895,83 @@ export function cvToPdfBlob(cv: CvData): Blob {
       accent[2],
     );
 
-    const name = cv.name || "Your Name";
+    const align =
+      customization.textAlign ===
+      "center"
+        ? "center"
+        : customization.textAlign ===
+            "right"
+          ? "right"
+          : "left";
 
-    if (headerAlign === "center") {
-      doc.text(name, pageW / 2, y, {
-        align: "center",
-      });
-    } else if (headerAlign === "right") {
-      doc.text(name, pageW - margin, y, {
-        align: "right",
-      });
-    } else {
-      doc.text(
-        name,
-        margin + customization.offsetX,
-        y + customization.offsetY,
-      );
-    }
+    const x =
+      customization.textAlign ===
+      "center"
+        ? pageW / 2
+        : customization.textAlign ===
+            "right"
+          ? pageW - margin
+          : margin;
 
-    y += 22;
+    doc.text(
+      cv.name ||
+        "Your Name",
+      x,
+      y,
+      {
+        align,
+      },
+    );
+
+    y += 23;
 
     if (cv.title) {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(12);
-      doc.setTextColor(80, 80, 80);
+      doc.setFont(
+        "helvetica",
+        "normal",
+      );
 
-      if (headerAlign === "center") {
-        doc.text(cv.title, pageW / 2, y, {
-          align: "center",
-        });
-      } else if (headerAlign === "right") {
-        doc.text(cv.title, pageW - margin, y, {
-          align: "right",
-        });
-      } else {
-        doc.text(
-          cv.title,
-          margin + customization.offsetX,
-          y + customization.offsetY,
-        );
-      }
+      doc.setFontSize(11);
+
+      doc.setTextColor(
+        90,
+        90,
+        90,
+      );
+
+      doc.text(
+        cv.title,
+        x,
+        y,
+        {
+          align,
+        },
+      );
 
       y += 16;
     }
 
-    const contact = [
-      cv.phone,
-      cv.email,
-      cv.location,
-      cv.website,
-    ]
-      .filter(Boolean)
-      .join("  |  ");
+    if (contactText) {
+      doc.setFontSize(8.5);
 
-    if (contact) {
-      doc.setFontSize(9);
-      doc.setTextColor(90, 90, 90);
+      const lines =
+        doc.splitTextToSize(
+          contactText,
+          contentW,
+        ) as string[];
 
-      const lines = doc.splitTextToSize(
-        contact,
-        maxW,
-      ) as string[];
+      doc.text(
+        lines,
+        x,
+        y,
+        {
+          align,
+        },
+      );
 
-      for (const line of lines) {
-        if (headerAlign === "center") {
-          doc.text(line, pageW / 2, y, {
-            align: "center",
-          });
-        } else if (headerAlign === "right") {
-          doc.text(line, pageW - margin, y, {
-            align: "right",
-          });
-        } else {
-          doc.text(
-            line,
-            margin + customization.offsetX,
-            y + customization.offsetY,
-          );
-        }
-
-        y += 12;
-      }
+      y +=
+        lines.length * 11;
     }
-
-    y += 6;
 
     doc.setDrawColor(
       accent[0],
@@ -540,52 +979,214 @@ export function cvToPdfBlob(cv: CvData): Blob {
       accent[2],
     );
 
-    doc.setLineWidth(1);
+    doc.setLineWidth(
+      template ===
+        "minimal-professional"
+        ? 0.4
+        : 1,
+    );
 
     doc.line(
-      margin + customization.offsetX,
-      y,
-      pageW - margin + customization.offsetX,
-      y,
+      margin,
+      y + 5,
+      pageW - margin,
+      y + 5,
     );
 
-    y += 16;
+    y += 21;
   };
 
-  drawHeader();
+  const header =
+    drawHeader();
 
-  if (cv.summary.trim()) {
-    heading("Profile Summary");
+  /*
+   * For sidebar layouts,
+   * move content into the right column.
+   */
+  const sidebarMode =
+    Boolean(header?.sidebarW);
 
-    text(cv.summary.trim(), {
-      size: customization.bodySize,
-    });
-  }
+  const originalContentW =
+    contentW;
 
-  const entryBlock = (
-    label: string,
-    entries: CvEntry[],
+  const rightMargin =
+    sidebarMode
+      ? 36
+      : margin;
+
+  const leftMargin =
+    sidebarMode
+      ? (header?.sidebarW ?? 155) +
+        28
+      : margin;
+
+  const actualContentW =
+    sidebarMode
+      ? pageW -
+        leftMargin -
+        rightMargin
+      : originalContentW;
+
+  const contentX =
+    leftMargin +
+    customization.offsetX;
+
+  const drawSection = (
+    title: string,
   ) => {
-    const filled = entries.filter(
-      (entry) =>
-        entry.a ||
-        entry.b ||
-        entry.c ||
-        entry.d,
+    ensureSpace(34);
+
+    y += 5;
+
+    doc.setFont(
+      "helvetica",
+      "bold",
     );
 
-    if (filled.length === 0) return;
+    doc.setFontSize(
+      customization.headingSize,
+    );
 
-    heading(label);
+    doc.setTextColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
 
-    for (const entry of filled) {
+    doc.text(
+      title.toUpperCase(),
+      contentX,
+      y,
+    );
+
+    y += 7;
+
+    doc.setDrawColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+
+    doc.setLineWidth(
+      cv.template ===
+        "minimal-professional"
+        ? 0.35
+        : 0.8,
+    );
+
+    doc.line(
+      contentX,
+      y,
+      pageW -
+        rightMargin,
+      y,
+    );
+
+    y += 14;
+  };
+
+  const drawContentText = (
+    value: string,
+    options: {
+      size?: number;
+      bold?: boolean;
+      italic?: boolean;
+      gap?: number;
+      color?: [
+        number,
+        number,
+        number,
+      ];
+    } = {},
+  ) => {
+    if (!value) return;
+
+    const size =
+      options.size ??
+      customization.bodySize;
+
+    const color =
+      options.color ??
+      customization.textColor;
+
+    doc.setFont(
+      "helvetica",
+      options.bold
+        ? "bold"
+        : options.italic
+          ? "italic"
+          : "normal",
+    );
+
+    doc.setFontSize(size);
+
+    doc.setTextColor(
+      color[0],
+      color[1],
+      color[2],
+    );
+
+    const lines =
+      doc.splitTextToSize(
+        value,
+        actualContentW,
+      ) as string[];
+
+    for (const line of lines) {
+      ensureSpace(size + 7);
+
+      doc.text(
+        line,
+        contentX,
+        y,
+      );
+
+      y += size + 3;
+    }
+
+    y +=
+      options.gap ??
+      4;
+  };
+
+  /*
+   * SUMMARY
+   */
+  if (cv.summary.trim()) {
+    drawSection(
+      "Profile Summary",
+    );
+
+    drawContentText(
+      cv.summary.trim(),
+    );
+  }
+
+  /*
+   * EXPERIENCE
+   */
+  const experience =
+    cv.experience.filter(
+      isFilled,
+    );
+
+  if (experience.length) {
+    drawSection(
+      "Experience",
+    );
+
+    for (const entry of experience) {
       if (entry.a) {
-        text(entry.a, {
-          size: customization.bodySize + 1,
-          style: "bold",
-          color: customization.textColor,
-          gap: 0,
-        });
+        drawContentText(
+          entry.a,
+          {
+            size:
+              customization.bodySize +
+              1,
+            bold: true,
+            gap: 1,
+          },
+        );
       }
 
       const sub = [
@@ -596,101 +1197,281 @@ export function cvToPdfBlob(cv: CvData): Blob {
         .join(" · ");
 
       if (sub) {
-        text(sub, {
-          size: Math.max(
-            8,
-            customization.bodySize - 0.5,
-          ),
-          style: "italic",
-          color: [95, 95, 95],
-          gap: 1,
-        });
+        drawContentText(
+          sub,
+          {
+            size: Math.max(
+              8,
+              customization.bodySize -
+                0.5,
+            ),
+            italic: true,
+            color: [
+              100,
+              100,
+              100,
+            ],
+            gap: 2,
+          },
+        );
       }
 
       if (entry.d) {
-        text(entry.d, {
-          size: customization.bodySize,
-          gap: 6,
-        });
+        drawContentText(
+          entry.d,
+          {
+            gap: 7,
+          },
+        );
       } else {
-        y += 6;
+        y += 5;
       }
     }
-  };
+  }
 
-  entryBlock(
-    "Experience",
-    cv.experience,
-  );
-
-  entryBlock(
-    "Education",
-    cv.education,
-  );
-
-  const listBlock = (
-    label: string,
-    value: string,
-  ) => {
-    const items = value
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
-
-    if (items.length === 0) return;
-
-    heading(label);
-
-    text(
-      items.join("  •  "),
-      {
-        size: customization.bodySize,
-      },
+  /*
+   * EDUCATION
+   */
+  const education =
+    cv.education.filter(
+      isFilled,
     );
-  };
 
-  listBlock("Skills", cv.skills);
-  listBlock("Languages", cv.languages);
+  if (education.length) {
+    drawSection(
+      "Education",
+    );
 
-  const references = cv.references.filter(
-    (entry) =>
-      entry.a ||
-      entry.b ||
-      entry.c,
-  );
-
-  if (references.length > 0) {
-    heading("References");
-
-    for (const reference of references) {
-      if (reference.a) {
-        text(reference.a, {
-          size:
-            customization.bodySize + 0.5,
-          style: "bold",
-          gap: 0,
-        });
+    for (const entry of education) {
+      if (entry.a) {
+        drawContentText(
+          entry.a,
+          {
+            size:
+              customization.bodySize +
+              1,
+            bold: true,
+            gap: 1,
+          },
+        );
       }
 
       const sub = [
-        reference.b,
-        reference.c,
+        entry.b,
+        entry.c,
       ]
         .filter(Boolean)
         .join(" · ");
 
       if (sub) {
-        text(sub, {
-          size: Math.max(
-            8,
-            customization.bodySize - 0.5,
-          ),
-          color: [95, 95, 95],
-          gap: 6,
-        });
+        drawContentText(
+          sub,
+          {
+            size: Math.max(
+              8,
+              customization.bodySize -
+                0.5,
+            ),
+            italic: true,
+            color: [
+              100,
+              100,
+              100,
+            ],
+            gap: 2,
+          },
+        );
+      }
+
+      if (entry.d) {
+        drawContentText(
+          entry.d,
+          {
+            gap: 7,
+          },
+        );
       }
     }
   }
 
-  return doc.output("blob");
+  /*
+   * SKILLS
+   */
+  const skills =
+    splitItems(
+      cv.skills,
+    );
+
+  if (skills.length) {
+    drawSection(
+      "Skills",
+    );
+
+    drawContentText(
+      skills.join(
+        "  •  ",
+      ),
+    );
+  }
+
+  /*
+   * LANGUAGES
+   */
+  const languages =
+    splitItems(
+      cv.languages,
+    );
+
+  if (languages.length) {
+    drawSection(
+      "Languages",
+    );
+
+    drawContentText(
+      languages.join(
+        "  •  ",
+      ),
+    );
+  }
+
+  /*
+   * REFERENCES
+   */
+  const references =
+    cv.references.filter(
+      isFilled,
+    );
+
+  if (references.length) {
+    drawSection(
+      "References",
+    );
+
+    for (const entry of references) {
+      if (entry.a) {
+        drawContentText(
+          entry.a,
+          {
+            size:
+              customization.bodySize +
+              0.5,
+            bold: true,
+            gap: 1,
+          },
+        );
+      }
+
+      const sub = [
+        entry.b,
+        entry.c,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+
+      if (sub) {
+        drawContentText(
+          sub,
+          {
+            size: Math.max(
+              8,
+              customization.bodySize -
+                0.5,
+            ),
+            color: [
+              100,
+              100,
+              100,
+            ],
+            gap: 5,
+          },
+        );
+      }
+    }
+  }
+
+  /*
+   * Template-specific finishing touches.
+   */
+  if (
+    cv.template ===
+    "timeline"
+  ) {
+    doc.setDrawColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+
+    doc.setLineWidth(1);
+
+    doc.line(
+      contentX - 10,
+      150,
+      contentX - 10,
+      pageH - 50,
+    );
+  }
+
+  if (
+    cv.template ===
+    "corporate"
+  ) {
+    doc.setFillColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+
+    doc.rect(
+      0,
+      0,
+      8,
+      pageH,
+      "F",
+    );
+  }
+
+  if (
+    cv.template ===
+      "creative" ||
+    cv.template ===
+      "designer"
+  ) {
+    doc.setFillColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+
+    doc.circle(
+      pageW - 25,
+      25,
+      9,
+      "F",
+    );
+  }
+
+  if (
+    cv.template ===
+    "formal"
+  ) {
+    doc.setDrawColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+
+    doc.setLineWidth(0.6);
+
+    doc.rect(
+      18,
+      18,
+      pageW - 36,
+      pageH - 36,
+    );
+  }
+
+  return doc.output(
+    "blob",
+  );
 }
