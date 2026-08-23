@@ -7,34 +7,36 @@ export type CvEntry = {
   c: string;
   d: string;
 };
-
-export type CvProfessionalTemplate =
-  | "professional-classic"
-  | "executive"
-  | "corporate"
-  | "modern-business"
-  | "clean-professional"
-  | "elegant"
-  | "minimal-professional"
-  | "two-column"
-  | "sidebar"
-  | "modern-sidebar"
-  | "ats-friendly"
-  | "ats-professional"
-  | "timeline"
-  | "academic"
-  | "student"
-  | "fresh-graduate"
-  | "creative"
-  | "designer"
-  | "photo-professional"
-  | "international"
-  | "compact"
-  | "bold-header"
-  | "formal"
-  | "premium"
-  | "modern-executive";
-
+export const professionalTemplates: {
+  id: CvProfessionalTemplate;
+  label: string;
+}[] = [
+  { id: "professional-classic", label: "Professional Classic" },
+  { id: "executive", label: "Executive Elite" },
+  { id: "corporate", label: "Corporate Pro" },
+  { id: "modern-business", label: "Modern Business" },
+  { id: "clean-professional", label: "Clean Professional" },
+  { id: "elegant", label: "Elegant" },
+  { id: "minimal-professional", label: "Minimal Pro" },
+  { id: "two-column", label: "Two Column" },
+  { id: "sidebar", label: "Professional Sidebar" },
+  { id: "modern-sidebar", label: "Modern Sidebar" },
+  { id: "ats-friendly", label: "ATS Friendly" },
+  { id: "ats-professional", label: "ATS Professional" },
+  { id: "timeline", label: "Timeline" },
+  { id: "academic", label: "Academic" },
+  { id: "student", label: "Student" },
+  { id: "fresh-graduate", label: "Fresh Graduate" },
+  { id: "creative", label: "Creative" },
+  { id: "designer", label: "Designer" },
+  { id: "photo-professional", label: "Photo Professional" },
+  { id: "international", label: "International" },
+  { id: "compact", label: "Compact" },
+  { id: "bold-header", label: "Bold Header" },
+  { id: "formal", label: "Formal" },
+  { id: "premium", label: "Premium" },
+  { id: "modern-executive", label: "Modern Executive" },
+];
 export type CvTemplate =
   | "classic"
   | "modern"
