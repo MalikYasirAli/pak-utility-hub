@@ -5,6 +5,6 @@ export const SITE_URL = "https://pak-utility-hub-v2vp.vercel.app";
 export const GA_MEASUREMENT_ID = "G-466L38BPSS";
 
 // Placeholder contact address. Replace with your real inbox when ready.
-export const CONTACT_EMAIL = "contact@example.com";
+export const CONTACT_EMAIL = "yasiralisattar137137@gmail.com";
 
 export const canonical = (path: string) => `${SITE_URL}${path === "/" ? "/" : path}`;
