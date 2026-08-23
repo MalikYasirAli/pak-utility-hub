@@ -1,148 +1,196 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { AppShell } from "@/components/AppShell";
-import { canonical } from "@/lib/site";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  Outlet,
+  Link,
+  createRootRouteWithContext,
+  useRouter,
+  HeadContent,
+  Scripts,
+} from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
 
-const title = "About Pak Utility Hub";
-const description =
-  "Learn what Pak Utility Hub is: a free browser-based toolkit for everyday document and image tasks, including PDF tools, photo resizing, CV creation and QR scanning.";
+import appCss from "../styles.css?url";
+import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SettingsProvider } from "../lib/settings";
+import { Toaster } from "../components/ui/sonner";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 
-export const Route = createFileRoute("/about")({
+function NotFoundComponent() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-7xl font-bold text-foreground">404</h1>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The page you're looking for doesn't exist or has been moved.
+        </p>
+        <div className="mt-6">
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Go home
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+  console.error(error);
+  const router = useRouter();
+
+  useEffect(() => {
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          This page didn't load
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Something went wrong on our end. You can try refreshing or head back home.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <button
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Try again
+          </button>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Go home
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
-      { title: `${title} — Free Browser Toolkit` },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      {
+        name: "google-site-verification",
+        content: "urx45M8A-tLa5YDBcXwkj1Teayuu7-RGcEWW7Io9a_0",
+      },
+      {
+        title: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
+      },
+      {
+        name: "description",
+        content:
+          "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
+      },
+      {
+        property: "og:title",
+        content: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
+      },
+      {
+        property: "og:description",
+        content:
+          "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
+      },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: canonical("/about") },
+      { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:title",
+        content: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
+      },
+      { property: "og:site_name", content: "Pak Utility Hub" },
+      { property: "og:image", content: "/og-image.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:type", content: "image/png" },
+      {
+        property: "og:image:alt",
+        content: "Pak Utility Hub — green PK logo",
+      },
+      { name: "twitter:image", content: "/og-image.png" },
+      {
+        name: "twitter:image:alt",
+        content: "Pak Utility Hub — green PK logo",
+      },
     ],
-    links: [{ rel: "canonical", href: canonical("/about") }],
+    links: [
+      {
+        rel: "stylesheet",
+        href: appCss,
+      },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "32x32",
+        href: "/favicon-32.png",
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "512x512",
+        href: "/favicon.png",
+      },
+      {
+        rel: "apple-touch-icon",
+        sizes: "180x180",
+        href: "/apple-touch-icon.png",
+      },
+      { rel: "manifest", href: "/site.webmanifest" },
+    ],
+    scripts: [
+      {
+        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4263724416139096",
+        async: true,
+        crossOrigin: "anonymous",
+      },
+    ],
   }),
-  component: AboutPage,
+  shellComponent: RootShell,
+  component: RootComponent,
+  notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
 });
 
-const tools = [
-  {
-    to: "/image-to-pdf",
-    name: "Image to PDF",
-    text: "Combine several photos or scans into one PDF, reorder pages, and optionally compress the result before downloading.",
-  },
-  {
-    to: "/pdf-tools",
-    name: "PDF Tools",
-    text: "Merge multiple PDFs, split out page ranges, reduce file size, and convert PDF pages into images.",
-  },
-  {
-    to: "/photo-resize",
-    name: "Photo Resize",
-    text: "Resize a photo to custom dimensions or common presets, lock the aspect ratio, and control JPEG quality.",
-  },
-  {
-    to: "/cv-maker",
-    name: "CV Maker",
-    text: "Fill in your details section by section, choose a template, preview the layout and download a PDF CV.",
-  },
-  {
-    to: "/qr-scanner",
-    name: "QR Scanner",
-    text: "Scan a QR code with your device camera or upload a QR image, then copy the text or open the link.",
-  },
-] as const;
-
-function AboutPage() {
+function RootShell({ children }: { children: ReactNode }) {
   return (
-    <AppShell title="About" showBack>
-      <article className="space-y-6 text-sm leading-relaxed">
-        <p className="text-muted-foreground">
-          Pak Utility Hub is a free collection of practical document and image tools
-          designed for everyday tasks. It brings useful browser-based utilities into
-          one simple place, helping users work with photos, PDFs, CVs and QR codes
-          without installing separate software for each task.
-        </p>
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
 
-        <p className="text-muted-foreground">
-          The website is designed for people who need to complete common file tasks
-          quickly and easily, whether they are using a phone, tablet or desktop
-          computer. The goal is to provide straightforward tools with clear steps
-          and useful results.
-        </p>
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
 
-        <h2 className="text-base font-bold">What you can do</h2>
-
-        <p className="text-muted-foreground">
-          Pak Utility Hub currently includes tools for converting images to PDF,
-          managing PDF files, resizing photos, creating professional CVs and
-          scanning QR codes. Each tool is designed around a specific everyday task.
-        </p>
-
-        <h2 className="text-base font-bold">The five main tools</h2>
-
-        <ul className="space-y-3">
-          {tools.map((t) => (
-            <li
-              key={t.to}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <Link
-                to={t.to}
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                {t.name}
-              </Link>
-
-              <p className="mt-1 text-muted-foreground">{t.text}</p>
-            </li>
-          ))}
-        </ul>
-
-        <h2 className="text-base font-bold">Privacy and local processing</h2>
-
-        <p className="text-muted-foreground">
-          The tools are designed to process supported files locally in your web
-          browser. When a tool uses local processing, the selected files are handled
-          on your device rather than uploaded to a remote server for processing.
-        </p>
-
-        <p className="text-muted-foreground">
-          Files generated by the tools can be saved using the browser's own storage
-          through the in-app "My Files" feature.
-        </p>
-
-        <h2 className="text-base font-bold">Simple and accessible</h2>
-
-        <p className="text-muted-foreground">
-          Pak Utility Hub is designed to work across phones, tablets and desktop
-          computers. The interface is available in English and Urdu, with light and
-          dark themes, so users can choose the experience that works best for them.
-        </p>
-
-        <h2 className="text-base font-bold">Our approach</h2>
-
-        <p className="text-muted-foreground">
-          Our goal is to keep everyday document and image tasks simple, practical
-          and easy to understand. Version 1.0 provides the core tools currently
-          available on Pak Utility Hub, with more useful utilities potentially
-          being added in the future.
-        </p>
-
-        <p className="text-muted-foreground">
-          If you find a problem, have a suggestion, or would like to request another
-          useful tool, please use the{" "}
-          <Link
-            to="/contact"
-            className="text-primary underline-offset-4 hover:underline"
-          >
-            contact page
-          </Link>
-          .
-        </p>
-
-        <h2 className="text-base font-bold">Version</h2>
-
-        <p className="text-muted-foreground">
-          Pak Utility Hub — Version 1.0
-        </p>
-      </article>
-    </AppShell>
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SettingsProvider>
+        <Outlet />
+        <Toaster position="top-center" richColors />
+        <GoogleAnalytics />
+      </SettingsProvider>
+    </QueryClientProvider>
   );
 }
