@@ -4,7 +4,7 @@ import { canonical } from "@/lib/site";
 
 const title = "About Pak Utility Hub";
 const description =
-  "Learn what Pak Utility Tool is: a free browser-based toolkit with image to PDF, PDF tools, photo resize, CV maker and QR scanner.";
+  "Learn what Pak Utility Hub is: a free browser-based toolkit with image to PDF, PDF tools, photo resize, CV maker and QR scanner.";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -54,7 +54,7 @@ function AboutPage() {
     <AppShell title="About" showBack>
       <article className="space-y-6 text-sm leading-relaxed">
         <p className="text-muted-foreground">
-          Pak Utility Tools is a free collection of everyday document and image utilities that run
+          Pak Utility Hub is a free collection of everyday document and image utilities that run
           directly in your web browser. It was built for people who need to convert, resize or tidy
           up a file quickly — often on a phone — without installing software, creating an account or
           paying for a subscription.
