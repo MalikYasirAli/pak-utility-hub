@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "Pak Utility Tools — PDF, Photo, CV & QR Toolkit" },
       { name: "twitter:description", content: "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser." },
       { property: "og:site_name", content: "Pak Utility Tools" },
-      { property: "og:image", content: "https://pak-utility-hub.lovable.app/og-image.png" },
+      { property: "og:image", content: "/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:type", content: "image/png" },
