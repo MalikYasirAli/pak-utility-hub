@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { canonical } from "@/lib/site";
 
-const title = "About Pak Utility Tools";
+const title = "About Pak Utility Hub";
 const description =
-  "Learn what Pak Utility Tools is: a free browser-based toolkit with image to PDF, PDF tools, photo resize, CV maker and QR scanner.";
+  "Learn what Pak Utility Tool is: a free browser-based toolkit with image to PDF, PDF tools, photo resize, CV maker and QR scanner.";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
