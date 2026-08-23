@@ -5,7 +5,7 @@ export type Theme = "light" | "dark";
 
 const dict = {
   en: {
-    appName: "Pak Utility Tools",
+    appName: "Pak Utility Hub",
     tagline: "Fast, free tools that work right in your browser",
     home: "Home",
     myFiles: "My Files",
@@ -33,7 +33,7 @@ const dict = {
     back: "Back",
   },
   ur: {
-    appName: "پاک یوٹیلیٹی ٹولز",
+    appName: "پاک یوٹیلیٹی ہب",
     tagline: "تیز اور مفت ٹولز، براہِ راست آپ کے براؤزر میں",
     home: "ہوم",
     myFiles: "میری فائلیں",
