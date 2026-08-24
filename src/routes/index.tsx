@@ -42,7 +42,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { t } = useSettings();
+  const t = (key: string) => key;
 
   const tools = [
     {
