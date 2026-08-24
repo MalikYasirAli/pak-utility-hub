@@ -22,7 +22,7 @@ export function SiteFooter() {
         ))}
       </nav>
       <p className="mt-3 text-xs text-muted-foreground">
-        Pak Utility Tools — free browser-based PDF, photo, CV and QR utilities.
+        Pak Utility Hub — free browser-based PDF, photo, CV and QR utilities.
       </p>
     </footer>
   );
