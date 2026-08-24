@@ -8,9 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CONTACT_EMAIL, canonical } from "@/lib/site";
 
-const title = "Contact Pak Utility Tools";
+const title = "Contact Pak Utility Hub";
 const description =
-  "Get in touch with the Pak Utility Tools team about bugs, feedback or tool suggestions. Compose a message and send it by email.";
+  "Get in touch with the Pak Utility Hub team about bugs, feedback or tool suggestions. Compose a message and send it by email.";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -37,15 +37,19 @@ function ContactPage() {
       toast.error("Please write a message first");
       return;
     }
+
     const body = `Name: ${name || "-"}\nEmail: ${email || "-"}\n\n${message}`;
+
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-      "Pak Utility Tools enquiry",
+      "Pak Utility Hub enquiry",
     )}&body=${encodeURIComponent(body)}`;
   };
 
   const copyMessage = async () => {
     try {
-      await navigator.clipboard.writeText(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+      await navigator.clipboard.writeText(
+        `Name: ${name}\nEmail: ${email}\n\n${message}`,
+      );
       toast.success("Message copied to clipboard");
     } catch {
       toast.error("Clipboard not available");
@@ -56,20 +60,21 @@ function ContactPage() {
     <AppShell title="Contact" showBack>
       <div className="space-y-6 text-sm leading-relaxed">
         <p className="text-muted-foreground">
-          Questions, bug reports and suggestions are welcome. This site has no backend, so the form
-          below does not send anything by itself — it prepares your message and opens it in your own
-          email app, or you can copy it and email us directly.
+          Questions, bug reports and suggestions are welcome. This site has no
+          backend, so the form below does not send anything by itself — it
+          prepares your message and opens it in your own email app, or you can
+          copy it and email us directly.
         </p>
 
         <div className="rounded-2xl border border-border bg-card p-4">
           <p className="font-semibold">Email us at</p>
+
           <a
             href={`mailto:${CONTACT_EMAIL}`}
             className="break-all text-primary underline-offset-4 hover:underline"
           >
             {CONTACT_EMAIL}
           </a>
-          
         </div>
 
         <form
@@ -81,10 +86,17 @@ function ContactPage() {
         >
           <div className="space-y-2">
             <Label htmlFor="c-name">Your name</Label>
-            <Input id="c-name" value={name} onChange={(e) => setName(e.target.value)} />
+
+            <Input
+              id="c-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
+
           <div className="space-y-2">
             <Label htmlFor="c-email">Your email</Label>
+
             <Input
               id="c-email"
               type="email"
@@ -92,8 +104,10 @@ function ContactPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
+
           <div className="space-y-2">
             <Label htmlFor="c-msg">Message</Label>
+
             <Textarea
               id="c-msg"
               rows={5}
@@ -101,12 +115,19 @@ function ContactPage() {
               onChange={(e) => setMessage(e.target.value)}
             />
           </div>
+
           <div className="grid gap-2 sm:grid-cols-2">
             <Button type="submit">Open in email app</Button>
-            <Button type="button" variant="secondary" onClick={() => void copyMessage()}>
+
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => void copyMessage()}
+            >
               Copy message
             </Button>
           </div>
+
           <p className="text-xs text-muted-foreground">
             Nothing you type here is stored or transmitted by this website.
           </p>
