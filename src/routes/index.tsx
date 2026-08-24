@@ -32,6 +32,10 @@ export const Route = createFileRoute("/")({
           "Free browser-based tools for PDF, photo, CV and QR code tasks. No account is required.",
       },
       {
+        property: "og:type",
+        content: "website",
+      },
+      {
         property: "og:url",
         content: canonical("/"),
       },
@@ -42,7 +46,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const t = (key: string) => key;
+  const { t } = useSettings();
 
   const tools = [
     {
@@ -79,7 +83,6 @@ function Index() {
 
   return (
     <AppShell>
-      {/* Hero */}
       <section className="mb-6 overflow-hidden rounded-3xl bg-gradient-primary p-6 text-primary-foreground shadow-[var(--shadow-card)]">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-80">
           100% free · no signup
@@ -94,7 +97,6 @@ function Index() {
         </p>
       </section>
 
-      {/* Main tools */}
       <section aria-labelledby="tools-heading">
         <h2 id="tools-heading" className="mb-3 text-lg font-bold">
           Free document and image tools
@@ -127,7 +129,6 @@ function Index() {
         </div>
       </section>
 
-      {/* About the website */}
       <section className="mt-10 space-y-6 text-sm leading-relaxed">
         <div>
           <h2 className="text-lg font-bold">
@@ -150,7 +151,6 @@ function Index() {
           </p>
         </div>
 
-        {/* How the tools help */}
         <div>
           <h2 className="text-lg font-bold">
             What can you do with Pak Utility Hub?
@@ -220,7 +220,6 @@ function Index() {
           </div>
         </div>
 
-        {/* Five tools */}
         <div>
           <h2 className="text-lg font-bold">
             Explore the five main tools
@@ -284,7 +283,6 @@ function Index() {
           </ul>
         </div>
 
-        {/* How to use */}
         <div>
           <h2 className="text-lg font-bold">
             How to use Pak Utility Hub
@@ -315,7 +313,6 @@ function Index() {
           </ol>
         </div>
 
-        {/* Privacy */}
         <div className="rounded-2xl border border-border bg-card p-4">
           <h2 className="text-base font-bold">
             Your files and privacy
@@ -341,7 +338,6 @@ function Index() {
           </p>
         </div>
 
-        {/* FAQ */}
         <div>
           <h2 className="text-lg font-bold">
             Frequently asked questions
@@ -406,7 +402,6 @@ function Index() {
           </div>
         </div>
 
-        {/* Helpful links */}
         <div>
           <h2 className="text-lg font-bold">
             Learn more
