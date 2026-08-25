@@ -67,16 +67,16 @@ export const toolContent: Record<ToolKey, ToolInfo> = {
     ],
     faqs: [
       {
-        q: "Which image formats can I use?",
-        a: "Any image your browser can open works, including JPG, PNG, WebP and usually HEIC on newer phones. Each picture becomes one page in the PDF.",
+  q: "Which image formats can I use?",
+  a: "Any image your browser can open works, including JPG, PNG, WebP and usually HEIC on newer phones. Each picture becomes one page in the PDF.",
       },
       {
-        q: "Are my images uploaded to a server?",
-        a: "No. The conversion runs in your browser with an open-source PDF library, so the pictures stay on your device.",
-      },
+  q: "Which image formats can I use?",
+  a: "You can use JPG, JPEG, PNG and WebP images. HEIC/HEIF files may not work on every browser or device, so if a HEIC photo is not accepted, convert it to JPG or PNG first.",
+      }, 
       {
-        q: "How many images can I combine?",
-        a: "There is no fixed limit, but very large batches of high-resolution photos use a lot of memory. If a phone struggles, turn compression on or split the job into two PDFs.",
+  q: "How many images can I combine?",
+  a: "You can combine multiple images in one PDF, but there is a practical limit based on your device memory and image sizes. For best performance on a phone, use a reasonable number of images at a time. If processing becomes slow, split the images into two or more PDFs.",
       },
       {
         q: "What does the compress option change?",
