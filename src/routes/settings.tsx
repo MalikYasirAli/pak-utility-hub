@@ -20,11 +20,26 @@ export const Route = createFileRoute("/settings")({
       { title: "Settings — Pak Utility Hub" },
       {
         name: "description",
-        content: "Switch theme, change language between English and Urdu, and read our privacy policy.",
+        content:
+          "Manage theme and language settings, review information about Pak Utility Hub, and access the Privacy Policy and Terms of Use.",
       },
-      { property: "og:title", content: "Settings — Pak Utility Hub" },
-      { property: "og:description", content: "Theme, language, about and privacy settings." },
-      { property: "og:url", content: canonical("/settings") },
+      {
+        property: "og:title",
+        content: "Settings — Pak Utility Hub",
+      },
+      {
+        property: "og:description",
+        content:
+          "Manage theme and language settings and review information about Pak Utility Hub.",
+      },
+      {
+        property: "og:type",
+        content: "website",
+      },
+      {
+        property: "og:url",
+        content: canonical("/settings"),
+      },
     ],
     links: [{ rel: "canonical", href: canonical("/settings") }],
   }),
@@ -41,6 +56,7 @@ function SettingsPage() {
           <Label htmlFor="theme-switch" className="text-base font-semibold">
             {t("darkMode")}
           </Label>
+
           <Switch
             id="theme-switch"
             checked={theme === "dark"}
@@ -50,6 +66,7 @@ function SettingsPage() {
 
         <div className="rounded-2xl border border-border bg-card p-4">
           <p className="text-base font-semibold">{t("language")}</p>
+
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button
               variant={lang === "en" ? "default" : "secondary"}
@@ -57,7 +74,11 @@ function SettingsPage() {
             >
               English
             </Button>
-            <Button variant={lang === "ur" ? "default" : "secondary"} onClick={() => setLang("ur")}>
+
+            <Button
+              variant={lang === "ur" ? "default" : "secondary"}
+              onClick={() => setLang("ur")}
+            >
               اردو
             </Button>
           </div>
@@ -69,38 +90,80 @@ function SettingsPage() {
           className="rounded-2xl border border-border bg-card px-4"
         >
           <AccordionItem value="about" className="border-b-0">
-            <AccordionTrigger className="text-base font-semibold">{t("about")}</AccordionTrigger>
+            <AccordionTrigger className="text-base font-semibold">
+              {t("about")}
+            </AccordionTrigger>
+
             <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-              Pak Utility Tools is a free, lightweight toolkit for everyday document and image work:
-              converting images to PDF, merging, splitting and compressing PDFs, resizing photos,
-              building a professional CV and scanning QR codes. Every tool runs entirely inside your
-              browser — no account, no uploads, no paid services. Version 1.0.
+              Pak Utility Hub is a free, browser-based collection of practical
+              tools for everyday document and image tasks. The main tools
+              include Image to PDF, PDF Tools, Photo Resize, CV Maker and QR
+              Scanner. No account is required to use the main tools.
+
+              <br />
+              <br />
+
+              Supported file processing is designed to happen locally in your
+              browser. Some features may use browser storage on your device for
+              saved files, settings or drafts.
             </AccordionContent>
           </AccordionItem>
+
           <AccordionItem value="privacy" className="border-b-0">
-            <AccordionTrigger className="text-base font-semibold">{t("privacy")}</AccordionTrigger>
+            <AccordionTrigger className="text-base font-semibold">
+              {t("privacy")}
+            </AccordionTrigger>
+
             <AccordionContent className="space-y-2 text-sm leading-relaxed text-muted-foreground">
               <p>
-                We do not collect, transmit or store your personal data on any server. All files you
-                open are processed locally on your device using your browser.
+                Supported file processing is designed to take place locally in
+                your browser. Files selected for these tools are not uploaded to
+                Pak Utility Hub servers for processing.
               </p>
+
               <p>
-                Files you save appear in "My Files" and are kept in your browser's local storage
-                (IndexedDB). Clearing your browser data or the button below removes them permanently.
+                Files you save through My Files are kept in your browser's
+                IndexedDB storage on your device. Your theme, language
+                preferences and CV draft data may also be stored locally.
               </p>
+
               <p>
-                The QR scanner uses your camera only while the scanner screen is open; video frames
-                never leave your device.
+                The QR Scanner requests camera access only when you choose to
+                start the camera. Camera frames are processed in the browser
+                and are not recorded or uploaded by Pak Utility Hub.
+              </p>
+
+              <p>
+                Pak Utility Hub may use third-party services such as analytics,
+                advertising and hosting services. These services may process
+                technical information according to their own policies.
+              </p>
+
+              <p>
+                For complete information about file processing, browser
+                storage, camera access, analytics, advertising and third-party
+                services, please read our{" "}
+                <Link
+                  to="/privacy"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Privacy Policy
+                </Link>
+                .
               </p>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
 
-        <nav className="rounded-2xl border border-border bg-card p-4">
+        <nav
+          aria-label="More information"
+          className="rounded-2xl border border-border bg-card p-4"
+        >
           <p className="text-base font-semibold">More information</p>
+
           <ul className="mt-2 divide-y divide-border/60 text-sm">
             {[
-              { to: "/about", label: "About Pak Utility Tools" },
+              { to: "/about", label: "About Pak Utility Hub" },
               { to: "/contact", label: "Contact us" },
               { to: "/privacy", label: "Privacy Policy" },
               { to: "/terms", label: "Terms of Use" },
