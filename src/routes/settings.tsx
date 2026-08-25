@@ -22,7 +22,7 @@ export const Route = createFileRoute("/settings")({
         name: "description",
         content: "Switch theme, change language between English and Urdu, and read our privacy policy.",
       },
-      { property: "og:title", content: "Settings — Pak Utility Tools" },
+      { property: "og:title", content: "Settings — Pak Utility Hub" },
       { property: "og:description", content: "Theme, language, about and privacy settings." },
       { property: "og:url", content: canonical("/settings") },
     ],
