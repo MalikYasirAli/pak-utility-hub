@@ -12,6 +12,7 @@ import {
   Check,
   Settings2,
   ChevronDown,
+  RotateCcw,
 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/cv-maker")({
       {
         name: "description",
         content:
-          "Create a professional CV for free. Enter your information, choose from professional templates and download your CV as PDF.",
+          "Create a professional CV for free. Enter your information, choose from 25 professional templates and download your CV as PDF.",
       },
       {
         property: "og:title",
@@ -61,7 +62,7 @@ export const Route = createFileRoute("/cv-maker")({
       {
         property: "og:description",
         content:
-          "Create a professional CV and download it as PDF for free.",
+          "Create a professional CV with 25 different layouts and download it as PDF for free.",
       },
       {
         property: "og:url",
@@ -93,19 +94,18 @@ const defaultCustomization: CvCustomization = {
   pageColor: [255, 255, 255],
   textColor: [30, 30, 30],
   headingColor: [40, 60, 90],
-
   nameSize: 24,
   headingSize: 11.5,
   bodySize: 10,
-
   textAlign: "left",
   positionMode: "auto",
-
   offsetX: 0,
   offsetY: 0,
 };
 
-function getCustomization(cv: CvData): CvCustomization {
+function getCustomization(
+  cv: CvData,
+): CvCustomization {
   return {
     ...defaultCustomization,
     ...(cv.customization ?? {}),
@@ -119,7 +119,10 @@ function rgbToHex(
     "#" +
     color
       .map((value) =>
-        Math.max(0, Math.min(255, value))
+        Math.max(
+          0,
+          Math.min(255, value),
+        )
           .toString(16)
           .padStart(2, "0"),
       )
@@ -130,7 +133,8 @@ function rgbToHex(
 function hexToRgb(
   hex: string,
 ): [number, number, number] {
-  const value = hex.replace("#", "");
+  const value =
+    hex.replace("#", "");
 
   return [
     parseInt(value.slice(0, 2), 16),
@@ -142,9 +146,10 @@ function hexToRgb(
 function CvMakerPage() {
   const { t } = useSettings();
 
-  const [cv, setCv] = useState<CvData>(
-    emptyCv(),
-  );
+  const [cv, setCv] =
+    useState<CvData>(
+      emptyCv(),
+    );
 
   const [showTemplates, setShowTemplates] =
     useState(true);
@@ -157,7 +162,9 @@ function CvMakerPage() {
 
   useEffect(() => {
     const raw =
-      localStorage.getItem(STORAGE_KEY);
+      localStorage.getItem(
+        STORAGE_KEY,
+      );
 
     if (!raw) return;
 
@@ -165,18 +172,18 @@ function CvMakerPage() {
       const saved =
         JSON.parse(raw) as CvData;
 
-      const merged: CvData = {
+      setCv({
         ...emptyCv(),
         ...saved,
         customization: {
           ...defaultCustomization,
           ...(saved.customization ?? {}),
         },
-      };
-
-      setCv(merged);
+      });
     } catch {
-      // Ignore invalid saved draft.
+      localStorage.removeItem(
+        STORAGE_KEY,
+      );
     }
   }, []);
 
@@ -215,15 +222,40 @@ function CvMakerPage() {
     }));
   };
 
-  const resetCustomization = () => {
-    setCv((previous) => ({
-      ...previous,
-      customization: {
-        ...defaultCustomization,
-      },
-    }));
+  const resetCustomization =
+    () => {
+      setCv((previous) => ({
+        ...previous,
+        customization: {
+          ...defaultCustomization,
+        },
+      }));
 
-    toast.success("Customization reset");
+      toast.success(
+        "Customization reset",
+      );
+    };
+
+  const startNewCv = () => {
+    const confirmed =
+      window.confirm(
+        "Clear all saved CV information and start a new CV?",
+      );
+
+    if (!confirmed) return;
+
+    const fresh = emptyCv();
+
+    localStorage.removeItem(
+      STORAGE_KEY,
+    );
+
+    setCv(fresh);
+    setPreview(false);
+
+    toast.success(
+      "Saved CV information cleared",
+    );
   };
 
   const updateEntry = (
@@ -237,15 +269,17 @@ function CvMakerPage() {
   ) => {
     setCv((previous) => ({
       ...previous,
-      [section]: previous[section].map(
-        (entry) =>
-          entry.id === id
-            ? {
-                ...entry,
-                [field]: value,
-              }
-            : entry,
-      ),
+      [section]:
+        previous[section].map(
+          (entry) =>
+            entry.id === id
+              ? {
+                  ...entry,
+                  [field]:
+                    value,
+                }
+              : entry,
+        ),
     }));
   };
 
@@ -273,9 +307,11 @@ function CvMakerPage() {
   ) => {
     setCv((previous) => ({
       ...previous,
-      [section]: previous[section].filter(
-        (entry) => entry.id !== id,
-      ),
+      [section]:
+        previous[section].filter(
+          (entry) =>
+            entry.id !== id,
+        ),
     }));
   };
 
@@ -283,8 +319,9 @@ function CvMakerPage() {
     template: CvTemplate,
   ) => {
     set("template", template);
-
-    toast.success("Template selected");
+    toast.success(
+      "Template selected",
+    );
   };
 
   const download = async () => {
@@ -296,7 +333,8 @@ function CvMakerPage() {
     }
 
     try {
-      const blob = cvToPdfBlob(cv);
+      const blob =
+        cvToPdfBlob(cv);
 
       const filename =
         `${cv.name
@@ -359,10 +397,12 @@ function CvMakerPage() {
           >
             <div className="mb-3 flex items-center justify-between">
               <p className="text-sm font-semibold text-muted-foreground">
-                {labels[0]} #{index + 1}
+                {labels[0]} #
+                {index + 1}
               </p>
 
-              {cv[section].length > 1 && (
+              {cv[section].length >
+                1 && (
                 <Button
                   size="icon"
                   variant="ghost"
@@ -382,54 +422,66 @@ function CvMakerPage() {
 
             <div className="space-y-2">
               <Input
-                placeholder={labels[0]}
+                placeholder={
+                  labels[0]
+                }
                 value={entry.a}
                 onChange={(event) =>
                   updateEntry(
                     section,
                     entry.id,
                     "a",
-                    event.target.value,
+                    event.target
+                      .value,
                   )
                 }
               />
 
               <Input
-                placeholder={labels[1]}
+                placeholder={
+                  labels[1]
+                }
                 value={entry.b}
                 onChange={(event) =>
                   updateEntry(
                     section,
                     entry.id,
                     "b",
-                    event.target.value,
+                    event.target
+                      .value,
                   )
                 }
               />
 
               <Input
-                placeholder={labels[2]}
+                placeholder={
+                  labels[2]
+                }
                 value={entry.c}
                 onChange={(event) =>
                   updateEntry(
                     section,
                     entry.id,
                     "c",
-                    event.target.value,
+                    event.target
+                      .value,
                   )
                 }
               />
 
               {labels[3] && (
                 <Textarea
-                  placeholder={labels[3]}
+                  placeholder={
+                    labels[3]
+                  }
                   value={entry.d}
                   onChange={(event) =>
                     updateEntry(
                       section,
                       entry.id,
                       "d",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -460,25 +512,38 @@ function CvMakerPage() {
     >
       <div className="space-y-5">
 
-        {/* =================================================
-            STEP 1 — CV INFORMATION
-        ================================================= */}
+        {/* STEP 1 */}
 
         <div className="rounded-2xl border border-border bg-card p-4">
-          <div className="mb-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-primary">
-              Step 1
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                Step 1
+              </p>
 
-            <h2 className="text-xl font-bold">
-              Enter your CV information
-            </h2>
+              <h2 className="text-xl font-bold">
+                Enter your CV information
+              </h2>
 
-            <p className="mt-1 text-sm text-muted-foreground">
-              Add your information first. When
-              you're ready, choose a professional
-              template below.
-            </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Add your information first.
+                Your draft is saved locally in
+                this browser so you can continue
+                later.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={
+                startNewCv
+              }
+            >
+              <RotateCcw className="size-4" />
+              New CV
+            </Button>
           </div>
         </div>
 
@@ -509,7 +574,8 @@ function CvMakerPage() {
                   onChange={(event) =>
                     set(
                       "name",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -523,12 +589,13 @@ function CvMakerPage() {
                 <Input
                   id="cv-title"
                   className="mt-1"
-                  placeholder="e.g. Graphic Designer"
+                  placeholder="e.g. Computer Operator"
                   value={cv.title}
                   onChange={(event) =>
                     set(
                       "title",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -541,12 +608,13 @@ function CvMakerPage() {
 
                 <Input
                   className="mt-1"
-                  placeholder="e.g. +92 300 1234567"
+                  placeholder="+92 300 1234567"
                   value={cv.phone}
                   onChange={(event) =>
                     set(
                       "phone",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -565,7 +633,8 @@ function CvMakerPage() {
                   onChange={(event) =>
                     set(
                       "email",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -583,7 +652,8 @@ function CvMakerPage() {
                   onChange={(event) =>
                     set(
                       "location",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -601,7 +671,8 @@ function CvMakerPage() {
                   onChange={(event) =>
                     set(
                       "website",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -622,7 +693,8 @@ function CvMakerPage() {
                 onChange={(event) =>
                   set(
                     "summary",
-                    event.target.value,
+                    event.target
+                      .value,
                   )
                 }
               />
@@ -678,12 +750,13 @@ function CvMakerPage() {
 
                 <Textarea
                   className="mt-1"
-                  placeholder="MS Office, Photoshop, Customer Service, Communication"
+                  placeholder="MS Office, Photoshop, Communication"
                   value={cv.skills}
                   onChange={(event) =>
                     set(
                       "skills",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -705,7 +778,8 @@ function CvMakerPage() {
                   onChange={(event) =>
                     set(
                       "languages",
-                      event.target.value,
+                      event.target
+                        .value,
                     )
                   }
                 />
@@ -734,16 +808,15 @@ function CvMakerPage() {
           </AccordionItem>
         </Accordion>
 
-        {/* =================================================
-            STEP 2 — TEMPLATE GALLERY
-        ================================================= */}
+        {/* STEP 2 */}
 
         <div className="rounded-2xl border border-border bg-card">
           <button
             type="button"
             onClick={() =>
               setShowTemplates(
-                (value) => !value,
+                (value) =>
+                  !value,
               )
             }
             className="flex w-full items-center justify-between p-4 text-left"
@@ -759,7 +832,7 @@ function CvMakerPage() {
 
               <p className="mt-1 text-sm text-muted-foreground">
                 {hasPersonalData
-                  ? "Your information is ready. Choose any template to see your CV design."
+                  ? "Choose from 25 professionally designed CV layouts."
                   : "Enter your information above, then choose a template."}
               </p>
             </div>
@@ -788,9 +861,7 @@ function CvMakerPage() {
           )}
         </div>
 
-        {/* =================================================
-            STEP 3 — PREVIEW
-        ================================================= */}
+        {/* ACTIONS */}
 
         <div className="grid grid-cols-2 gap-2">
           <Button
@@ -798,7 +869,8 @@ function CvMakerPage() {
             type="button"
             onClick={() =>
               setPreview(
-                (value) => !value,
+                (value) =>
+                  !value,
               )
             }
           >
@@ -824,16 +896,15 @@ function CvMakerPage() {
           <CvPreview cv={cv} />
         )}
 
-        {/* =================================================
-            CUSTOMIZATION
-        ================================================= */}
+        {/* CUSTOMIZATION */}
 
         <div className="rounded-2xl border border-border bg-card">
           <button
             type="button"
             onClick={() =>
               setShowCustomization(
-                (value) => !value,
+                (value) =>
+                  !value,
               )
             }
             className="flex w-full items-center justify-between p-4 text-left"
@@ -900,32 +971,35 @@ function TemplateGallery({
     template: CvTemplate,
   ) => void;
 }) {
-  const templates = useMemo(
-    () =>
-      professionalTemplates,
-    [],
-  );
+  const templates =
+    useMemo(
+      () =>
+        professionalTemplates,
+      [],
+    );
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h3 className="font-bold">
-            Professional templates
-          </h3>
+      <div className="mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-bold">
+              25 Professional CV Templates
+            </h3>
 
-          <p className="text-xs text-muted-foreground">
-            {templates.length} professional
-            designs available
-          </p>
+            <p className="text-xs text-muted-foreground">
+              Each template uses a different
+              professional layout and visual style.
+            </p>
+          </div>
+
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            Selected:{" "}
+            {getTemplateLabel(
+              selectedTemplate,
+            )}
+          </span>
         </div>
-
-        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-          Selected:{" "}
-          {getTemplateLabel(
-            selectedTemplate,
-          )}
-        </span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -952,7 +1026,9 @@ function TemplateGallery({
               >
                 <div className="relative aspect-[3/4] overflow-hidden bg-white">
                   <MiniCvTemplate
-                    variant={index}
+                    variant={
+                      index
+                    }
                     cv={cv}
                     template={
                       template.id
@@ -966,20 +1042,14 @@ function TemplateGallery({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 p-2">
-                  <div>
-                    <p className="text-xs font-bold">
-                      {template.label}
-                    </p>
+                <div className="p-2">
+                  <p className="text-xs font-bold">
+                    {template.label}
+                  </p>
 
-                    <p className="text-[10px] text-muted-foreground">
-                      Professional design
-                    </p>
-                  </div>
-
-                  {active && (
-                    <Check className="size-4 shrink-0 text-primary" />
-                  )}
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    Unique professional layout
+                  </p>
                 </div>
               </button>
             );
@@ -999,20 +1069,43 @@ function getTemplateLabel(
         item.id === template,
     );
 
-  if (found) return found.label;
-
-  if (template === "modern")
-    return "Modern";
-
-  if (template === "classic")
-    return "Classic";
-
-  return "Minimal";
+  return (
+    found?.label ??
+    "Professional Classic"
+  );
 }
 
 /* =========================================================
-   MINI CV TEMPLATE
+   25 DISTINCT MINI DESIGNS
 ========================================================= */
+
+const miniAccents = [
+  "#263E5E",
+  "#1F2940",
+  "#185287",
+  "#0C7A94",
+  "#2D586C",
+  "#6A415B",
+  "#3A3A3A",
+  "#2B5276",
+  "#204D69",
+  "#087B78",
+  "#303740",
+  "#214666",
+  "#2D5B79",
+  "#44475E",
+  "#286A88",
+  "#16878E",
+  "#8B4359",
+  "#663E7E",
+  "#2A4C67",
+  "#1D5C64",
+  "#3E4954",
+  "#19466F",
+  "#34383F",
+  "#6F522A",
+  "#1C4F6C",
+];
 
 function MiniCvTemplate({
   variant,
@@ -1023,209 +1116,1005 @@ function MiniCvTemplate({
   cv: CvData;
   template: CvProfessionalTemplate;
 }) {
-  const name =
-    cv.name || "Your Name";
-
-  const title =
-    cv.title || "Professional";
-
-  const accents = [
-    "#243B53",
-    "#334E68",
-    "#486581",
-    "#1F4E5F",
-    "#2F6690",
-    "#3D5A80",
-    "#526D82",
-    "#34495E",
-    "#355C7D",
-    "#2A6F97",
-    "#4A5568",
-    "#3B6978",
-    "#40566B",
-    "#596275",
-    "#34495E",
-    "#28536B",
-    "#4B6584",
-    "#5D576B",
-    "#355070",
-    "#2F4858",
-    "#4C566A",
-    "#3C4A5A",
-    "#465362",
-    "#3A506B",
-    "#263238",
-  ];
-
   const accent =
-    accents[
+    miniAccents[
       variant %
-        accents.length
+        miniAccents.length
     ];
 
-  const isSidebar =
-    template.includes("sidebar") ||
-    template === "two-column";
+  const name =
+    cv.name ||
+    "YOUR NAME";
 
-  const isBold =
-    template === "bold-header" ||
-    template === "executive" ||
-    template === "modern-executive";
+  const title =
+    cv.title ||
+    "Professional";
 
-  return (
-    <div className="h-full w-full bg-white text-[5px] text-slate-700">
-      {isSidebar ? (
-        <div className="flex h-full">
+  const initials =
+    name
+      .split(/\s+/)
+      .map(
+        (part) =>
+          part[0],
+      )
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+
+  const lines = (
+    count = 4,
+  ) => (
+    <div className="space-y-1">
+      {Array.from({
+        length: count,
+      }).map(
+        (_, i) => (
           <div
-            className="w-[31%] p-2 text-white"
+            key={i}
+            className={`h-[2.5px] rounded ${
+              i ===
+              count - 1
+                ? "w-2/3"
+                : i % 2
+                  ? "w-11/12"
+                  : "w-full"
+            } bg-slate-200`}
+          />
+        ),
+      )}
+    </div>
+  );
+
+  const heading = (
+    text = "SECTION",
+  ) => (
+    <div
+      className="mb-1 mt-2 text-[5px] font-black uppercase tracking-wider"
+      style={{
+        color: accent,
+      }}
+    >
+      {text}
+    </div>
+  );
+
+  /* 1 Classic */
+  if (
+    template ===
+    "professional-classic"
+  ) {
+    return (
+      <div className="h-full bg-white p-3 text-[5px]">
+        <div className="border-b pb-2">
+          <div
+            className="text-[10px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div className="mt-0.5 text-[5px] text-slate-400">
+            {title}
+          </div>
+          <div
+            className="mt-2 h-[2px]"
+            style={{
+              backgroundColor:
+                accent,
+            }}
+          />
+        </div>
+        {heading("Profile")}
+        {lines(3)}
+        {heading("Experience")}
+        {lines(4)}
+        {heading("Education")}
+        {lines(3)}
+        {heading("Skills")}
+        {lines(2)}
+      </div>
+    );
+  }
+
+  /* 2 Executive */
+  if (
+    template ===
+    "executive"
+  ) {
+    return (
+      <div className="h-full bg-white text-[5px]">
+        <div
+          className="p-3 text-white"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        >
+          <div className="text-[10px] font-black">
+            {name}
+          </div>
+          <div className="mt-1 opacity-80">
+            {title}
+          </div>
+          <div className="mt-3 h-[2px] w-2/3 rounded bg-white/40" />
+        </div>
+        <div className="p-3">
+          {heading("Executive Profile")}
+          {lines(3)}
+          {heading("Career")}
+          {lines(5)}
+          {heading("Education")}
+          {lines(3)}
+        </div>
+      </div>
+    );
+  }
+
+  /* 3 Corporate */
+  if (
+    template ===
+    "corporate"
+  ) {
+    return (
+      <div className="relative h-full bg-white p-3 pl-4 text-[5px]">
+        <div
+          className="absolute left-0 top-0 h-full w-[4px]"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        />
+        <div className="border-b pb-2">
+          <div className="text-[9px] font-black">
+            {name}
+          </div>
+          <div className="text-slate-400">
+            {title}
+          </div>
+        </div>
+        {heading("Professional Summary")}
+        {lines(3)}
+        {heading("Employment")}
+        {lines(5)}
+        {heading("Education")}
+        {lines(3)}
+      </div>
+    );
+  }
+
+  /* 4 Modern Business */
+  if (
+    template ===
+    "modern-business"
+  ) {
+    return (
+      <div className="h-full bg-white p-3 text-[5px]">
+        <div className="flex items-end justify-between border-b pb-2">
+          <div>
+            <div
+              className="text-[10px] font-black"
+              style={{
+                color: accent,
+              }}
+            >
+              {name}
+            </div>
+            <div className="text-slate-400">
+              {title}
+            </div>
+          </div>
+          <div
+            className="size-5 rounded"
+            style={{
+              backgroundColor:
+                accent,
+            }}
+          />
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <div>
+            {heading("Experience")}
+            {lines(6)}
+          </div>
+          <div>
+            {heading("Skills")}
+            {lines(4)}
+            {heading("Education")}
+            {lines(4)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* 5 Clean */
+  if (
+    template ===
+    "clean-professional"
+  ) {
+    return (
+      <div className="h-full bg-white p-4 text-[5px]">
+        <div className="text-center">
+          <div className="text-[10px] font-black">
+            {name}
+          </div>
+          <div className="text-slate-400">
+            {title}
+          </div>
+          <div
+            className="mx-auto mt-2 h-[1px] w-1/3"
+            style={{
+              backgroundColor:
+                accent,
+            }}
+          />
+        </div>
+        {heading("About")}
+        {lines(3)}
+        {heading("Experience")}
+        {lines(5)}
+        {heading("Education")}
+        {lines(3)}
+        {heading("Skills")}
+        {lines(2)}
+      </div>
+    );
+  }
+
+  /* 6 Elegant */
+  if (
+    template ===
+    "elegant"
+  ) {
+    return (
+      <div className="h-full bg-[#fffdfd] p-4 text-[5px]">
+        <div className="border-y py-2 text-center">
+          <div
+            className="text-[11px] font-light"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div className="mt-1 tracking-widest text-slate-400">
+            {title}
+          </div>
+        </div>
+        {heading("Profile")}
+        {lines(3)}
+        {heading("Professional Experience")}
+        {lines(5)}
+        {heading("Education")}
+        {lines(3)}
+      </div>
+    );
+  }
+
+  /* 7 Minimal */
+  if (
+    template ===
+    "minimal-professional"
+  ) {
+    return (
+      <div className="h-full bg-white p-4 text-[5px]">
+        <div className="mb-5">
+          <div className="text-[11px] font-black">
+            {name}
+          </div>
+          <div className="text-slate-400">
+            {title}
+          </div>
+        </div>
+        {heading("Experience")}
+        {lines(6)}
+        {heading("Education")}
+        {lines(4)}
+        {heading("Skills")}
+        {lines(2)}
+      </div>
+    );
+  }
+
+  /* 8 Two Column */
+  if (
+    template ===
+    "two-column"
+  ) {
+    return (
+      <div className="flex h-full bg-white text-[5px]">
+        <div
+          className="w-[35%] p-2 text-white"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        >
+          <div className="mx-auto mb-2 flex size-8 items-center justify-center rounded-full bg-white/15 text-[7px] font-bold">
+            {initials}
+          </div>
+          <div className="mb-2 text-[5px] font-bold">
+            CONTACT
+          </div>
+          <div className="space-y-1 opacity-80">
+            <div>Phone</div>
+            <div>Email</div>
+            <div>Location</div>
+          </div>
+          <div className="mb-1 mt-4 font-bold">
+            SKILLS
+          </div>
+          <div className="space-y-1 opacity-80">
+            <div>Skill</div>
+            <div>Skill</div>
+            <div>Skill</div>
+          </div>
+        </div>
+        <div className="flex-1 p-3">
+          <div className="text-[9px] font-black">
+            {name}
+          </div>
+          <div className="text-slate-400">
+            {title}
+          </div>
+          {heading("Experience")}
+          {lines(6)}
+          {heading("Education")}
+          {lines(4)}
+        </div>
+      </div>
+    );
+  }
+
+  /* 9 Sidebar */
+  if (
+    template ===
+    "sidebar"
+  ) {
+    return (
+      <div className="flex h-full bg-white text-[5px]">
+        <div
+          className="w-[31%] p-2 text-white"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        >
+          <div className="text-[7px] font-black">
+            {initials}
+          </div>
+          <div className="mt-3 font-bold">
+            CONTACT
+          </div>
+          {lines(4)}
+          <div className="mt-3 font-bold">
+            SKILLS
+          </div>
+          {lines(5)}
+        </div>
+        <div className="flex-1 p-3">
+          <div className="text-[10px] font-black">
+            {name}
+          </div>
+          <div className="text-slate-400">
+            {title}
+          </div>
+          {heading("Profile")}
+          {lines(3)}
+          {heading("Experience")}
+          {lines(6)}
+          {heading("Education")}
+          {lines(3)}
+        </div>
+      </div>
+    );
+  }
+
+  /* 10 Modern Sidebar */
+  if (
+    template ===
+    "modern-sidebar"
+  ) {
+    return (
+      <div className="flex h-full bg-white text-[5px]">
+        <div
+          className="w-[28%] p-2 text-white"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        >
+          <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-white/15 text-[7px] font-bold">
+            {initials}
+          </div>
+          <div className="mb-1 text-[5px] font-black">
+            CONTACT
+          </div>
+          {lines(4)}
+          <div className="mb-1 mt-4 text-[5px] font-black">
+            LANGUAGES
+          </div>
+          {lines(3)}
+        </div>
+        <div className="flex-1 p-3">
+          <div
+            className="text-[10px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div className="text-slate-400">
+            {title}
+          </div>
+          {heading("Experience")}
+          {lines(6)}
+          {heading("Education")}
+          {lines(4)}
+        </div>
+      </div>
+    );
+  }
+
+  /* 11 ATS Friendly */
+  if (
+    template ===
+    "ats-friendly"
+  ) {
+    return (
+      <div className="h-full bg-white p-3 text-[5px]">
+        <div className="border-b-2 border-black pb-2">
+          <div className="text-[10px] font-black">
+            {name}
+          </div>
+          <div>{title}</div>
+          <div className="mt-1 text-slate-500">
+            Phone | Email | Location
+          </div>
+        </div>
+        {heading("Summary")}
+        {lines(3)}
+        {heading("Experience")}
+        {lines(6)}
+        {heading("Education")}
+        {lines(4)}
+        {heading("Skills")}
+        {lines(3)}
+      </div>
+    );
+  }
+
+  /* 12 ATS Professional */
+  if (
+    template ===
+    "ats-professional"
+  ) {
+    return (
+      <div className="h-full bg-white p-4 text-[5px]">
+        <div
+          className="border-b pb-2"
+          style={{
+            borderColor:
+              accent,
+          }}
+        >
+          <div
+            className="text-[10px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div>{title}</div>
+        </div>
+        <div className="mt-3 grid grid-cols-[1fr_2fr] gap-3">
+          <div>
+            {heading("Skills")}
+            {lines(5)}
+            {heading("Education")}
+            {lines(4)}
+          </div>
+          <div>
+            {heading("Summary")}
+            {lines(3)}
+            {heading("Experience")}
+            {lines(7)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* 13 Timeline */
+  if (
+    template ===
+    "timeline"
+  ) {
+    return (
+      <div className="h-full bg-white p-3 text-[5px]">
+        <div className="border-b pb-2">
+          <div
+            className="text-[10px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div>{title}</div>
+        </div>
+        {heading("Career Timeline")}
+        <div className="relative ml-3 border-l-2 pl-3">
+          {[1, 2, 3].map(
+            (item) => (
+              <div
+                key={item}
+                className="relative mb-3"
+              >
+                <div
+                  className="absolute -left-[17px] top-0 size-2 rounded-full"
+                  style={{
+                    backgroundColor:
+                      accent,
+                  }}
+                />
+                <div className="font-bold">
+                  Experience
+                </div>
+                {lines(2)}
+              </div>
+            ),
+          )}
+        </div>
+        {heading("Education")}
+        {lines(3)}
+      </div>
+    );
+  }
+
+  /* 14 Academic */
+  if (
+    template ===
+    "academic"
+  ) {
+    return (
+      <div className="h-full bg-white p-4 text-[5px]">
+        <div className="text-center">
+          <div className="text-[10px] font-black">
+            {name}
+          </div>
+          <div>{title}</div>
+          <div className="mt-2 text-slate-400">
+            Academic CV
+          </div>
+        </div>
+        {heading("Education")}
+        {lines(5)}
+        {heading("Research / Experience")}
+        {lines(6)}
+        {heading("Skills & Languages")}
+        {lines(4)}
+      </div>
+    );
+  }
+
+  /* 15 Student */
+  if (
+    template ===
+    "student"
+  ) {
+    return (
+      <div className="h-full bg-white p-3 text-[5px]">
+        <div
+          className="rounded-lg p-3 text-white"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        >
+          <div className="text-[10px] font-black">
+            {name}
+          </div>
+          <div className="mt-1">
+            {title}
+          </div>
+        </div>
+        {heading("Education")}
+        {lines(5)}
+        {heading("Projects")}
+        {lines(5)}
+        {heading("Skills")}
+        {lines(3)}
+        {heading("Languages")}
+        {lines(2)}
+      </div>
+    );
+  }
+
+  /* 16 Fresh Graduate */
+  if (
+    template ===
+    "fresh-graduate"
+  ) {
+    return (
+      <div className="h-full bg-white p-3 text-[5px]">
+        <div className="flex items-center gap-2 border-b pb-3">
+          <div
+            className="flex size-9 items-center justify-center rounded-full text-white"
             style={{
               backgroundColor:
                 accent,
             }}
           >
-            <div className="mb-2 flex size-7 items-center justify-center rounded-full bg-white/20 text-[6px] font-bold">
-              {name
-                .split(" ")
-                .map(
-                  (part) =>
-                    part[0],
-                )
-                .slice(0, 2)
-                .join("")}
-            </div>
-
-            <div className="mb-2 h-1 w-4/5 rounded bg-white/70" />
-
-            <div className="mb-1 h-[3px] w-full rounded bg-white/30" />
-            <div className="mb-1 h-[3px] w-4/5 rounded bg-white/30" />
-            <div className="mb-3 h-[3px] w-3/5 rounded bg-white/30" />
-
-            <div className="mb-1 h-1 w-1/2 rounded bg-white/70" />
-
-            <div className="mb-1 h-[3px] w-full rounded bg-white/30" />
-            <div className="mb-1 h-[3px] w-5/6 rounded bg-white/30" />
-            <div className="mb-1 h-[3px] w-4/6 rounded bg-white/30" />
+            {initials}
           </div>
-
-          <div className="flex-1 p-3">
-            <div className="mb-1 text-[8px] font-black">
+          <div>
+            <div className="text-[9px] font-black">
               {name}
             </div>
-
-            <div className="mb-3 text-[5px] text-slate-400">
+            <div className="text-slate-400">
               {title}
             </div>
-
-            <MiniLines />
-
-            <MiniHeading
-              accent={accent}
-            />
-
-            <MiniLines />
-
-            <MiniHeading
-              accent={accent}
-            />
-
-            <MiniLines />
           </div>
         </div>
-      ) : (
-        <div className="h-full p-3">
-          {isBold ? (
-            <div
-              className="mb-3 -mx-3 -mt-3 p-3 text-white"
-              style={{
-                backgroundColor:
-                  accent,
-              }}
-            >
-              <div className="text-[9px] font-black">
-                {name}
-              </div>
+        {heading("Profile")}
+        {lines(3)}
+        {heading("Education")}
+        {lines(4)}
+        {heading("Projects & Skills")}
+        {lines(6)}
+      </div>
+    );
+  }
 
-              <div className="mt-1 text-[5px] opacity-80">
-                {title}
-              </div>
-
-              <div className="mt-2 h-[3px] w-3/4 rounded bg-white/40" />
-            </div>
-          ) : (
-            <>
-              <div
-                className="mb-1 text-[9px] font-black"
-                style={{
-                  color: accent,
-                }}
-              >
-                {name}
-              </div>
-
-              <div className="mb-2 text-[5px] text-slate-400">
-                {title}
-              </div>
-
-              <div
-                className="mb-3 h-[2px] w-full"
-                style={{
-                  backgroundColor:
-                    accent,
-                }}
-              />
-            </>
-          )}
-
-          <MiniHeading
-            accent={accent}
-          />
-
-          <MiniLines />
-
-          <MiniHeading
-            accent={accent}
-          />
-
-          <MiniLines />
-
-          <MiniHeading
-            accent={accent}
-          />
-
-          <MiniLines />
-
-          <MiniHeading
-            accent={accent}
-          />
-
-          <MiniLines />
+  /* 17 Creative */
+  if (
+    template ===
+    "creative"
+  ) {
+    return (
+      <div className="relative h-full overflow-hidden bg-white p-4 text-[5px]">
+        <div
+          className="absolute -right-7 -top-7 size-20 rounded-full opacity-20"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        />
+        <div
+          className="absolute right-4 top-7 size-4 rounded-full"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        />
+        <div className="relative">
+          <div
+            className="text-[11px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div>{title}</div>
         </div>
-      )}
-    </div>
-  );
-}
+        {heading("About Me")}
+        {lines(3)}
+        {heading("Experience")}
+        {lines(5)}
+        {heading("Skills")}
+        {lines(4)}
+      </div>
+    );
+  }
 
-function MiniHeading({
-  accent,
-}: {
-  accent: string;
-}) {
-  return (
-    <div
-      className="mb-1 mt-2 h-[4px] w-1/3 rounded"
-      style={{
-        backgroundColor: accent,
-      }}
-    />
-  );
-}
+  /* 18 Designer */
+  if (
+    template ===
+    "designer"
+  ) {
+    return (
+      <div className="relative h-full overflow-hidden bg-white p-3 pr-8 text-[5px]">
+        <div
+          className="absolute right-0 top-0 h-full w-5"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        />
+        <div className="text-[11px] font-black">
+          {name}
+        </div>
+        <div
+          className="mt-1 font-bold"
+          style={{
+            color: accent,
+          }}
+        >
+          {title}
+        </div>
+        <div
+          className="my-3 h-1 w-1/2"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        />
+        {heading("Selected Work")}
+        {lines(6)}
+        {heading("Skills")}
+        {lines(4)}
+        {heading("Education")}
+        {lines(3)}
+      </div>
+    );
+  }
 
-function MiniLines() {
+  /* 19 Photo Professional */
+  if (
+    template ===
+    "photo-professional"
+  ) {
+    return (
+      <div className="h-full bg-white p-3 text-[5px]">
+        <div className="flex items-center gap-3 border-b pb-3">
+          <div
+            className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 text-[5px] font-bold"
+            style={{
+              borderColor:
+                accent,
+              color: accent,
+            }}
+          >
+            PHOTO
+          </div>
+          <div>
+            <div className="text-[10px] font-black">
+              {name}
+            </div>
+            <div className="text-slate-400">
+              {title}
+            </div>
+          </div>
+        </div>
+        {heading("Profile")}
+        {lines(3)}
+        {heading("Experience")}
+        {lines(5)}
+        {heading("Education")}
+        {lines(3)}
+      </div>
+    );
+  }
+
+  /* 20 International */
+  if (
+    template ===
+    "international"
+  ) {
+    return (
+      <div className="h-full bg-white p-3 text-[5px]">
+        <div
+          className="rounded-md p-3"
+          style={{
+            backgroundColor:
+              `${accent}18`,
+          }}
+        >
+          <div
+            className="text-[10px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div>{title}</div>
+          <div className="mt-2 text-slate-500">
+            Phone • Email • Location
+          </div>
+        </div>
+        {heading("Professional Profile")}
+        {lines(3)}
+        {heading("Employment History")}
+        {lines(6)}
+        {heading("Education & Languages")}
+        {lines(4)}
+      </div>
+    );
+  }
+
+  /* 21 Compact */
+  if (
+    template ===
+    "compact"
+  ) {
+    return (
+      <div className="h-full bg-white p-2.5 text-[4.5px]">
+        <div className="border-b pb-1.5">
+          <div className="text-[9px] font-black">
+            {name}
+          </div>
+          <div>{title}</div>
+        </div>
+        <div className="grid grid-cols-[1.8fr_1fr] gap-2">
+          <div>
+            {heading("Experience")}
+            {lines(9)}
+            {heading("Education")}
+            {lines(4)}
+          </div>
+          <div>
+            {heading("Skills")}
+            {lines(6)}
+            {heading("Languages")}
+            {lines(3)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* 22 Bold Header */
+  if (
+    template ===
+    "bold-header"
+  ) {
+    return (
+      <div className="h-full bg-white text-[5px]">
+        <div
+          className="p-4 text-white"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        >
+          <div className="text-[12px] font-black">
+            {name}
+          </div>
+          <div className="mt-1">
+            {title}
+          </div>
+        </div>
+        <div className="p-3">
+          {heading("Summary")}
+          {lines(3)}
+          {heading("Experience")}
+          {lines(6)}
+          {heading("Education")}
+          {lines(3)}
+        </div>
+      </div>
+    );
+  }
+
+  /* 23 Formal */
+  if (
+    template ===
+    "formal"
+  ) {
+    return (
+      <div className="m-1 h-[calc(100%-8px)] border bg-white p-3 text-[5px]">
+        <div className="border-b pb-2 text-center">
+          <div
+            className="text-[10px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div>{title}</div>
+        </div>
+        {heading("Career Summary")}
+        {lines(3)}
+        {heading("Professional Experience")}
+        {lines(6)}
+        {heading("Education")}
+        {lines(4)}
+      </div>
+    );
+  }
+
+  /* 24 Premium */
+  if (
+    template ===
+    "premium"
+  ) {
+    return (
+      <div className="h-full bg-[#fffdf8] p-4 text-[5px]">
+        <div
+          className="mb-2 h-[2px]"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        />
+        <div className="text-center">
+          <div
+            className="text-[11px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div className="tracking-widest text-slate-400">
+            {title}
+          </div>
+        </div>
+        <div
+          className="mx-auto my-3 h-[1px] w-1/3"
+          style={{
+            backgroundColor:
+              accent,
+          }}
+        />
+        {heading("Profile")}
+        {lines(3)}
+        {heading("Career")}
+        {lines(6)}
+        {heading("Education")}
+        {lines(3)}
+      </div>
+    );
+  }
+
+  /* 25 Modern Executive */
   return (
-    <div className="space-y-1">
-      <div className="h-[3px] w-full rounded bg-slate-200" />
-      <div className="h-[3px] w-11/12 rounded bg-slate-200" />
-      <div className="h-[3px] w-4/5 rounded bg-slate-200" />
+    <div className="h-full bg-white p-3 text-[5px]">
+      <div className="flex items-center justify-between border-b pb-3">
+        <div>
+          <div
+            className="text-[10px] font-black"
+            style={{
+              color: accent,
+            }}
+          >
+            {name}
+          </div>
+          <div>{title}</div>
+        </div>
+
+        <div className="flex gap-1">
+          <div
+            className="size-5 rounded"
+            style={{
+              backgroundColor:
+                accent,
+            }}
+          />
+          <div
+            className="size-5 rounded border"
+            style={{
+              borderColor:
+                accent,
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-[1fr_1.7fr] gap-3">
+        <div>
+          {heading("Skills")}
+          {lines(5)}
+          {heading("Languages")}
+          {lines(3)}
+        </div>
+
+        <div>
+          {heading("Executive Profile")}
+          {lines(3)}
+          {heading("Experience")}
+          {lines(6)}
+          {heading("Education")}
+          {lines(3)}
+        </div>
+      </div>
     </div>
   );
 }
@@ -1264,29 +2153,35 @@ function CustomizationPanel({
               "center",
               "right",
             ] as const
-          ).map((align) => (
-            <Button
-              key={align}
-              type="button"
-              variant={
-                customization.textAlign ===
-                align
-                  ? "default"
-                  : "secondary"
-              }
-              onClick={() =>
-                onChange(
-                  "textAlign",
-                  align,
-                )
-              }
-            >
-              {align
-                .charAt(0)
-                .toUpperCase() +
-                align.slice(1)}
-            </Button>
-          ))}
+          ).map(
+            (align) => (
+              <Button
+                key={align}
+                type="button"
+                variant={
+                  customization.textAlign ===
+                  align
+                    ? "default"
+                    : "secondary"
+                }
+                onClick={() =>
+                  onChange(
+                    "textAlign",
+                    align,
+                  )
+                }
+              >
+                {align
+                  .charAt(
+                    0,
+                  )
+                  .toUpperCase() +
+                  align.slice(
+                    1,
+                  )}
+              </Button>
+            ),
+          )}
         </div>
       </div>
 
@@ -1356,7 +2251,8 @@ function CustomizationPanel({
                 onChange(
                   "nameSize",
                   Number(
-                    event.target.value,
+                    event.target
+                      .value,
                   ),
                 )
               }
@@ -1380,7 +2276,8 @@ function CustomizationPanel({
                 onChange(
                   "headingSize",
                   Number(
-                    event.target.value,
+                    event.target
+                      .value,
                   ),
                 )
               }
@@ -1404,7 +2301,8 @@ function CustomizationPanel({
                 onChange(
                   "bodySize",
                   Number(
-                    event.target.value,
+                    event.target
+                      .value,
                   ),
                 )
               }
@@ -1437,7 +2335,8 @@ function CustomizationPanel({
                   onChange(
                     "offsetX",
                     Number(
-                      event.target.value,
+                      event.target
+                        .value,
                     ),
                   )
                 }
@@ -1460,7 +2359,8 @@ function CustomizationPanel({
                   onChange(
                     "offsetY",
                     Number(
-                      event.target.value,
+                      event.target
+                        .value,
                     ),
                   )
                 }
@@ -1551,7 +2451,8 @@ function ColorPicker({
         value={value}
         onChange={(event) =>
           onChange(
-            event.target.value,
+            event.target
+              .value,
           )
         }
         className="mt-1 h-10 cursor-pointer p-1"
@@ -1561,7 +2462,7 @@ function ColorPicker({
 }
 
 /* =========================================================
-   LIVE CV PREVIEW
+   LIVE PREVIEW
 ========================================================= */
 
 function CvPreview({
@@ -1572,24 +2473,67 @@ function CvPreview({
   const customization =
     getCustomization(cv);
 
-  const list = (
-    value: string,
-  ) =>
-    value
-      .split(",")
-      .map((item) =>
-        item.trim(),
-      )
-      .filter(Boolean);
+  const accentMap: Record<
+    string,
+    string
+  > = {
+    "professional-classic":
+      "#263E5E",
+    executive:
+      "#1F2940",
+    corporate:
+      "#185287",
+    "modern-business":
+      "#0C7A94",
+    "clean-professional":
+      "#2D586C",
+    elegant:
+      "#6A415B",
+    "minimal-professional":
+      "#3A3A3A",
+    "two-column":
+      "#2B5276",
+    sidebar:
+      "#204D69",
+    "modern-sidebar":
+      "#087B78",
+    "ats-friendly":
+      "#303740",
+    "ats-professional":
+      "#214666",
+    timeline:
+      "#2D5B79",
+    academic:
+      "#44475E",
+    student:
+      "#286A88",
+    "fresh-graduate":
+      "#16878E",
+    creative:
+      "#8B4359",
+    designer:
+      "#663E7E",
+    "photo-professional":
+      "#2A4C67",
+    international:
+      "#1D5C64",
+    compact:
+      "#3E4954",
+    "bold-header":
+      "#19466F",
+    formal:
+      "#34383F",
+    premium:
+      "#6F522A",
+    "modern-executive":
+      "#1C4F6C",
+  };
 
-  const alignClass =
-    customization.textAlign ===
-    "center"
-      ? "text-center"
-      : customization.textAlign ===
-        "right"
-      ? "text-right"
-      : "text-left";
+  const accent =
+    accentMap[
+      cv.template
+    ] ??
+    "#263E5E";
 
   const isSidebar =
     cv.template ===
@@ -1603,79 +2547,46 @@ function CvPreview({
     cv.template ===
       "bold-header" ||
     cv.template ===
-      "executive" ||
-    cv.template ===
-      "modern-executive";
+      "executive";
 
-  const accentMap: Record<
-    string,
-    string
-  > = {
-    "professional-classic":
-      "#283C5A",
-    executive: "#232D41",
-    corporate: "#1E466E",
-    "modern-business":
-      "#14708C",
-    "clean-professional":
-      "#2D5064",
-    elegant: "#5A4155",
-    "minimal-professional":
-      "#373737",
-    "two-column":
-      "#284A68",
-    sidebar: "#234B5F",
-    "modern-sidebar":
-      "#147878",
-    "ats-friendly":
-      "#37414C",
-    "ats-professional":
-      "#23415A",
-    timeline: "#324F63",
-    academic: "#41485A",
-    student: "#2D6078",
-    "fresh-graduate":
-      "#247982",
-    creative: "#784650",
-    designer: "#64416E",
-    "photo-professional":
-      "#2D4B64",
-    international:
-      "#23505F",
-    compact: "#46515D",
-    "bold-header":
-      "#19466C",
-    formal: "#363C46",
-    premium: "#594D35",
-    "modern-executive":
-      "#244E6B",
-  };
+  const list = (
+    value: string,
+  ) =>
+    value
+      .split(",")
+      .map(
+        (item) =>
+          item.trim(),
+      )
+      .filter(Boolean);
 
-  const accent =
-    accentMap[
-      cv.template
-    ] ?? "#283C5A";
-
-  const pageStyle = {
-    backgroundColor:
-      rgbToHex(
-        customization.pageColor,
-      ),
-    color:
-      rgbToHex(
-        customization.textColor,
-      ),
-    transform:
-      customization.positionMode ===
-      "manual"
-        ? `translate(${customization.offsetX}px, ${customization.offsetY}px)`
-        : undefined,
-  };
+  const alignClass =
+    customization.textAlign ===
+    "center"
+      ? "text-center"
+      : customization.textAlign ===
+        "right"
+      ? "text-right"
+      : "text-left";
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-muted p-2 shadow-lg">
       <div
-        style={pageStyle}
+        style={{
+          backgroundColor:
+            rgbToHex(
+              customization.pageColor,
+            ),
+          color:
+            rgbToHex(
+              customization.textColor,
+            ),
+          transform:
+            customization.positionMode ===
+            "manual"
+              ? `translate(${customization.offsetX}px, ${customization.offsetY}px)`
+              : undefined,
+        }}
         className={`min-h-[800px] overflow-hidden ${alignClass}`}
       >
         {isSidebar ? (
@@ -1687,33 +2598,36 @@ function CvPreview({
                   accent,
               }}
             >
-              <div className="mb-5 flex size-16 items-center justify-center rounded-full bg-white/15 text-lg font-bold">
+              <div className="mb-5 flex size-14 items-center justify-center rounded-full bg-white/15 text-lg font-bold">
                 {getInitials(
                   cv.name,
                 )}
               </div>
 
-              {cv.phone && (
-                <MiniSidebarText>
-                  {cv.phone}
-                </MiniSidebarText>
-              )}
+              <div className="space-y-2 text-[10px] opacity-90">
+                {cv.phone && (
+                  <p>
+                    {cv.phone}
+                  </p>
+                )}
 
-              {cv.email && (
-                <MiniSidebarText>
-                  {cv.email}
-                </MiniSidebarText>
-              )}
+                {cv.email && (
+                  <p className="break-words">
+                    {cv.email}
+                  </p>
+                )}
 
-              {cv.location && (
-                <MiniSidebarText>
-                  {cv.location}
-                </MiniSidebarText>
-              )}
+                {cv.location && (
+                  <p>
+                    {cv.location}
+                  </p>
+                )}
+              </div>
 
               {list(
                 cv.skills,
-              ).length > 0 && (
+              ).length >
+                0 && (
                 <>
                   <div className="mb-2 mt-6 text-xs font-bold uppercase tracking-widest">
                     Skills
@@ -1722,14 +2636,24 @@ function CvPreview({
                   {list(
                     cv.skills,
                   )
-                    .slice(0, 6)
+                    .slice(
+                      0,
+                      7,
+                    )
                     .map(
-                      (skill) => (
+                      (
+                        skill,
+                      ) => (
                         <div
-                          key={skill}
+                          key={
+                            skill
+                          }
                           className="mb-1 text-xs opacity-90"
                         >
-                          • {skill}
+                          •{" "}
+                          {
+                            skill
+                          }
                         </div>
                       ),
                     )}
@@ -1743,9 +2667,11 @@ function CvPreview({
                 accent={
                   accent
                 }
-                sidebar
                 customization={
                   customization
+                }
+                bold={
+                  false
                 }
               />
 
@@ -1777,7 +2703,9 @@ function CvPreview({
                 customization={
                   customization
                 }
-                accent={accent}
+                accent={
+                  accent
+                }
               />
             </div>
           </div>
@@ -1787,31 +2715,26 @@ function CvPreview({
   );
 }
 
-function MiniSidebarText({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <p className="mb-2 break-words text-[10px] leading-relaxed opacity-90">
-      {children}
-    </p>
-  );
-}
-
 function PreviewHeader({
   cv,
   accent,
   bold = false,
-  sidebar = false,
   customization,
 }: {
   cv: CvData;
   accent: string;
   bold?: boolean;
-  sidebar?: boolean;
   customization: CvCustomization;
 }) {
+  const contact = [
+    cv.phone,
+    cv.email,
+    cv.location,
+    cv.website,
+  ]
+    .filter(Boolean)
+    .join("  |  ");
+
   if (bold) {
     return (
       <div
@@ -1838,37 +2761,11 @@ function PreviewHeader({
           </p>
         )}
 
-        <ContactLine
-          cv={cv}
-        />
-      </div>
-    );
-  }
-
-  if (sidebar) {
-    return (
-      <div className="mb-5 border-b pb-4">
-        <p
-          className="font-black"
-          style={{
-            color: accent,
-            fontSize:
-              customization.nameSize,
-          }}
-        >
-          {cv.name ||
-            "Your Name"}
-        </p>
-
-        {cv.title && (
-          <p className="mt-1 text-sm opacity-70">
-            {cv.title}
+        {contact && (
+          <p className="mt-3 break-words text-[10px] opacity-80">
+            {contact}
           </p>
         )}
-
-        <ContactLine
-          cv={cv}
-        />
       </div>
     );
   }
@@ -1878,7 +2775,7 @@ function PreviewHeader({
       className="p-7"
       style={{
         borderBottom:
-          `4px solid ${accent}`,
+          `3px solid ${accent}`,
       }}
     >
       <p
@@ -1899,33 +2796,12 @@ function PreviewHeader({
         </p>
       )}
 
-      <ContactLine
-        cv={cv}
-      />
+      {contact && (
+        <p className="mt-3 break-words text-[10px] opacity-70">
+          {contact}
+        </p>
+      )}
     </div>
-  );
-}
-
-function ContactLine({
-  cv,
-}: {
-  cv: CvData;
-}) {
-  const contact = [
-    cv.phone,
-    cv.email,
-    cv.location,
-    cv.website,
-  ]
-    .filter(Boolean)
-    .join("  |  ");
-
-  if (!contact) return null;
-
-  return (
-    <p className="mt-3 break-words text-[10px] opacity-70">
-      {contact}
-    </p>
   );
 }
 
@@ -1943,8 +2819,9 @@ function PreviewContent({
   ) =>
     value
       .split(",")
-      .map((item) =>
-        item.trim(),
+      .map(
+        (item) =>
+          item.trim(),
       )
       .filter(Boolean);
 
@@ -1991,8 +2868,10 @@ function PreviewContent({
         accent={accent}
       />
 
-      {list(cv.skills)
-        .length > 0 && (
+      {list(
+        cv.skills,
+      ).length >
+        0 && (
         <PreviewSection
           title="Skills"
           customization={
@@ -2015,7 +2894,8 @@ function PreviewContent({
 
       {list(
         cv.languages,
-      ).length > 0 && (
+      ).length >
+        0 && (
         <PreviewSection
           title="Languages"
           customization={
@@ -2106,8 +2986,12 @@ function PreviewEntries({
                 entry.b,
                 entry.c,
               ]
-                .filter(Boolean)
-                .join(" · ")}
+                .filter(
+                  Boolean,
+                )
+                .join(
+                  " · ",
+                )}
             </p>
 
             {!references &&
