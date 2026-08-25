@@ -90,10 +90,10 @@ export type CvCustomization = {
 
 export const defaultCvCustomization: CvCustomization = {
   pageColor: [255, 255, 255],
-  textColor: [30, 30, 30],
-  headingColor: [40, 60, 90],
+  textColor: [35, 35, 35],
+  headingColor: [40, 70, 100],
   nameSize: 24,
-  headingSize: 11.5,
+  headingSize: 11,
   bodySize: 10,
   textAlign: "left",
   positionMode: "auto",
@@ -119,7 +119,7 @@ export type CvData = {
 };
 
 export const newEntry = (): CvEntry => ({
-  id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
   a: "",
   b: "",
   c: "",
@@ -127,7 +127,7 @@ export const newEntry = (): CvEntry => ({
 });
 
 export const emptyCv = (): CvData => ({
-  template: "modern",
+  template: "professional-classic",
   name: "",
   title: "",
   email: "",
@@ -143,40 +143,167 @@ export const emptyCv = (): CvData => ({
   customization: { ...defaultCvCustomization },
 });
 
-/* -------------------------------------------------------
-   TEMPLATE COLORS
-------------------------------------------------------- */
+/* =========================================================
+   TEMPLATE DESIGN SYSTEM
+   25 templates have individual layout characteristics.
+========================================================= */
 
-const accents: Record<CvTemplate, [number, number, number]> = {
-  classic: [40, 60, 90],
-  modern: [21, 128, 96],
-  minimal: [55, 55, 55],
+type Design = {
+  accent: [number, number, number];
+  secondary: [number, number, number];
+  style:
+    | "classic"
+    | "executive"
+    | "corporate"
+    | "modern"
+    | "clean"
+    | "elegant"
+    | "minimal"
+    | "columns"
+    | "sidebar"
+    | "sidebar-light"
+    | "ats"
+    | "timeline"
+    | "academic"
+    | "student"
+    | "graduate"
+    | "creative"
+    | "designer"
+    | "photo"
+    | "international"
+    | "compact"
+    | "bold"
+    | "formal"
+    | "premium"
+    | "modern-executive";
+};
 
-  "professional-classic": [38, 62, 94],
-  executive: [30, 38, 60],
-  corporate: [25, 82, 135],
-  "modern-business": [15, 125, 150],
-  "clean-professional": [48, 92, 112],
-  elegant: [105, 68, 92],
-  "minimal-professional": [60, 60, 60],
-  "two-column": [45, 82, 118],
-  sidebar: [35, 78, 105],
-  "modern-sidebar": [15, 125, 125],
-  "ats-friendly": [50, 58, 68],
-  "ats-professional": [35, 70, 100],
-  timeline: [48, 90, 120],
-  academic: [65, 68, 90],
-  student: [40, 105, 135],
-  "fresh-graduate": [25, 135, 145],
-  creative: [135, 70, 90],
-  designer: [105, 65, 125],
-  "photo-professional": [45, 78, 105],
-  international: [30, 92, 100],
-  compact: [65, 75, 85],
-  "bold-header": [25, 70, 110],
-  formal: [48, 52, 62],
-  premium: [105, 82, 42],
-  "modern-executive": [25, 82, 112],
+const designs: Record<CvProfessionalTemplate, Design> = {
+  "professional-classic": {
+    accent: [38, 62, 94],
+    secondary: [90, 100, 112],
+    style: "classic",
+  },
+  executive: {
+    accent: [29, 39, 62],
+    secondary: [150, 125, 75],
+    style: "executive",
+  },
+  corporate: {
+    accent: [25, 82, 135],
+    secondary: [224, 235, 244],
+    style: "corporate",
+  },
+  "modern-business": {
+    accent: [12, 122, 148],
+    secondary: [225, 245, 247],
+    style: "modern",
+  },
+  "clean-professional": {
+    accent: [45, 88, 108],
+    secondary: [225, 231, 235],
+    style: "clean",
+  },
+  elegant: {
+    accent: [106, 65, 91],
+    secondary: [235, 224, 232],
+    style: "elegant",
+  },
+  "minimal-professional": {
+    accent: [58, 58, 58],
+    secondary: [125, 125, 125],
+    style: "minimal",
+  },
+  "two-column": {
+    accent: [43, 82, 118],
+    secondary: [229, 237, 244],
+    style: "columns",
+  },
+  sidebar: {
+    accent: [32, 76, 104],
+    secondary: [225, 235, 241],
+    style: "sidebar",
+  },
+  "modern-sidebar": {
+    accent: [11, 124, 122],
+    secondary: [220, 242, 239],
+    style: "sidebar-light",
+  },
+  "ats-friendly": {
+    accent: [48, 55, 64],
+    secondary: [110, 110, 110],
+    style: "ats",
+  },
+  "ats-professional": {
+    accent: [32, 68, 98],
+    secondary: [105, 110, 116],
+    style: "ats",
+  },
+  timeline: {
+    accent: [45, 91, 121],
+    secondary: [218, 229, 238],
+    style: "timeline",
+  },
+  academic: {
+    accent: [63, 67, 91],
+    secondary: [105, 105, 115],
+    style: "academic",
+  },
+  student: {
+    accent: [38, 103, 136],
+    secondary: [225, 239, 246],
+    style: "student",
+  },
+  "fresh-graduate": {
+    accent: [23, 135, 143],
+    secondary: [220, 243, 243],
+    style: "graduate",
+  },
+  creative: {
+    accent: [139, 67, 89],
+    secondary: [247, 225, 232],
+    style: "creative",
+  },
+  designer: {
+    accent: [101, 60, 126],
+    secondary: [235, 222, 243],
+    style: "designer",
+  },
+  "photo-professional": {
+    accent: [42, 76, 103],
+    secondary: [225, 234, 241],
+    style: "photo",
+  },
+  international: {
+    accent: [28, 91, 101],
+    secondary: [222, 239, 241],
+    style: "international",
+  },
+  compact: {
+    accent: [62, 73, 84],
+    secondary: [225, 228, 231],
+    style: "compact",
+  },
+  "bold-header": {
+    accent: [25, 70, 111],
+    secondary: [218, 230, 240],
+    style: "bold",
+  },
+  formal: {
+    accent: [48, 52, 62],
+    secondary: [120, 120, 120],
+    style: "formal",
+  },
+  premium: {
+    accent: [111, 82, 42],
+    secondary: [241, 233, 216],
+    style: "premium",
+  },
+  "modern-executive": {
+    accent: [28, 79, 108],
+    secondary: [222, 235, 242],
+    style: "modern-executive",
+  },
 };
 
 const getCustomization = (cv: CvData): CvCustomization => ({
@@ -190,12 +317,12 @@ const splitItems = (value: string) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-const isFilled = (entry: CvEntry) =>
-  Boolean(entry.a || entry.b || entry.c || entry.d);
+const filled = (e: CvEntry) =>
+  Boolean(e.a || e.b || e.c || e.d);
 
-/* -------------------------------------------------------
-   PDF
-------------------------------------------------------- */
+/* =========================================================
+   PDF HELPERS
+========================================================= */
 
 export function cvToPdfBlob(cv: CvData): Blob {
   const doc = new jsPDF({
@@ -203,114 +330,41 @@ export function cvToPdfBlob(cv: CvData): Blob {
     format: "a4",
   });
 
-  const pageW = doc.internal.pageSize.getWidth();
-  const pageH = doc.internal.pageSize.getHeight();
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
 
   const custom = getCustomization(cv);
-  const accent = accents[cv.template] ?? accents.modern;
 
-  const margin = 46;
+  const template =
+    designs[cv.template as CvProfessionalTemplate] ??
+    designs["professional-classic"];
+
+  const accent = template.accent;
+  const secondary = template.secondary;
+
+  const style = template.style;
+
+  const margin =
+    style === "compact" ? 32 :
+    style === "formal" ? 48 :
+    44;
+
   let y = margin;
 
-  const isSidebar =
-    cv.template === "sidebar" ||
-    cv.template === "modern-sidebar" ||
-    cv.template === "two-column";
+  const sidebar =
+    style === "sidebar" ||
+    style === "sidebar-light" ||
+    style === "columns";
 
-  const isBold =
-    cv.template === "bold-header" ||
-    cv.template === "executive" ||
-    cv.template === "modern-executive";
+  const sideW =
+    style === "columns" ? 155 : 170;
 
-  const isPremium =
-    cv.template === "premium" ||
-    cv.template === "elegant";
+  const left =
+    sidebar ? sideW + 28 : margin;
 
-  const isCreative =
-    cv.template === "creative" ||
-    cv.template === "designer";
+  const right = margin;
 
-  const isFormal = cv.template === "formal";
-  const isTimeline = cv.template === "timeline";
-  const isCorporate = cv.template === "corporate";
-
-  const contact = [
-    cv.phone,
-    cv.email,
-    cv.location,
-    cv.website,
-  ]
-    .filter(Boolean)
-    .join("  |  ");
-
-  const bg = custom.pageColor;
-
-  const fillBackground = () => {
-    doc.setFillColor(bg[0], bg[1], bg[2]);
-    doc.rect(0, 0, pageW, pageH, "F");
-  };
-
-  const addPage = () => {
-    doc.addPage();
-    fillBackground();
-    y = margin;
-
-    if (isSidebar) {
-      drawSidebar();
-    }
-  };
-
-  const ensureSpace = (height: number) => {
-    if (y + height > pageH - margin) {
-      addPage();
-    }
-  };
-
-  fillBackground();
-
-  /* ---------------------------------------------------
-     SIDEBAR
-  --------------------------------------------------- */
-
-  const sidebarW = 158;
-
-  const drawSidebar = () => {
-    doc.setFillColor(
-      accent[0],
-      accent[1],
-      accent[2],
-    );
-
-    doc.rect(
-      0,
-      0,
-      sidebarW,
-      pageH,
-      "F",
-    );
-  };
-
-  if (isSidebar) {
-    drawSidebar();
-  }
-
-  const contentLeft = isSidebar
-    ? sidebarW + 30
-    : margin;
-
-  const contentRight = margin;
-
-  const contentW =
-    pageW -
-    contentLeft -
-    contentRight;
-
-  const textX =
-    custom.textAlign === "center"
-      ? contentLeft + contentW / 2
-      : custom.textAlign === "right"
-        ? pageW - contentRight
-        : contentLeft;
+  const width = W - left - right;
 
   const align =
     custom.textAlign === "center"
@@ -319,47 +373,95 @@ export function cvToPdfBlob(cv: CvData): Blob {
         ? "right"
         : "left";
 
-  /* ---------------------------------------------------
-     TEXT HELPERS
-  --------------------------------------------------- */
+  const textX =
+    align === "center"
+      ? left + width / 2
+      : align === "right"
+        ? W - right
+        : left;
 
-  const drawText = (
-    value: string,
-    size = custom.bodySize,
+  const setText = (
+    color: [number, number, number],
+    size: number,
     bold = false,
-    color = custom.textColor,
-    gap = 4,
   ) => {
-    if (!value) return;
-
-    doc.setFont(
-      "helvetica",
-      bold ? "bold" : "normal",
-    );
-
-    doc.setFontSize(size);
-
     doc.setTextColor(
       color[0],
       color[1],
       color[2],
     );
+    doc.setFont(
+      "helvetica",
+      bold ? "bold" : "normal",
+    );
+    doc.setFontSize(size);
+  };
+
+  const background = () => {
+    doc.setFillColor(
+      custom.pageColor[0],
+      custom.pageColor[1],
+      custom.pageColor[2],
+    );
+    doc.rect(0, 0, W, H, "F");
+  };
+
+  const drawSidebar = () => {
+    if (!sidebar) return;
+
+    doc.setFillColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+
+    doc.rect(
+      0,
+      0,
+      sideW,
+      H,
+      "F",
+    );
+  };
+
+  const newPage = () => {
+    doc.addPage();
+    background();
+    drawSidebar();
+    y = margin;
+  };
+
+  const ensure = (needed: number) => {
+    if (y + needed > H - 38) {
+      newPage();
+    }
+  };
+
+  const write = (
+    value: string,
+    size = custom.bodySize,
+    color = custom.textColor,
+    bold = false,
+    gap = 4,
+    maxWidth = width,
+  ) => {
+    if (!value.trim()) return;
+
+    setText(color, size, bold);
 
     const lines = doc.splitTextToSize(
-      value,
-      contentW,
+      value.trim(),
+      maxWidth,
     ) as string[];
 
     for (const line of lines) {
-      ensureSpace(size + 7);
+      ensure(size + 8);
 
       doc.text(
         line,
-        textX,
+        textX + custom.offsetX,
         y + custom.offsetY,
-        {
-          align,
-        },
+        { align },
       );
 
       y += size + 3;
@@ -368,34 +470,25 @@ export function cvToPdfBlob(cv: CvData): Blob {
     y += gap;
   };
 
-  const section = (title: string) => {
-    ensureSpace(38);
+  const heading = (title: string) => {
+    ensure(34);
 
-    y += 6;
+    y += style === "compact" ? 4 : 9;
 
-    doc.setFont(
-      "helvetica",
-      "bold",
-    );
-
-    doc.setFontSize(
+    setText(
+      accent,
       custom.headingSize,
-    );
-
-    doc.setTextColor(
-      accent[0],
-      accent[1],
-      accent[2],
+      true,
     );
 
     doc.text(
       title.toUpperCase(),
-      textX,
+      textX + custom.offsetX,
       y + custom.offsetY,
       { align },
     );
 
-    y += 7;
+    y += 6;
 
     doc.setDrawColor(
       accent[0],
@@ -404,226 +497,366 @@ export function cvToPdfBlob(cv: CvData): Blob {
     );
 
     doc.setLineWidth(
-      cv.template === "minimal" ||
-      cv.template === "minimal-professional"
-        ? 0.4
-        : 0.8,
+      style === "minimal" ||
+      style === "ats"
+        ? 0.5
+        : 0.9,
     );
 
-    doc.line(
-      contentLeft,
-      y,
-      pageW - contentRight,
-      y,
-    );
-
-    y += 14;
-  };
-
-  /* ---------------------------------------------------
-     HEADER
-  --------------------------------------------------- */
-
-  if (isSidebar) {
-    doc.setTextColor(255, 255, 255);
-
-    doc.setFont(
-      "helvetica",
-      "bold",
-    );
-
-    doc.setFontSize(18);
-
-    doc.text(
-      cv.name || "Your Name",
-      24,
-      45,
-      {
-        maxWidth: sidebarW - 42,
-      },
-    );
-
-    if (cv.title) {
-      doc.setFont(
-        "helvetica",
-        "normal",
+    if (
+      style === "academic" ||
+      style === "formal"
+    ) {
+      doc.line(
+        left,
+        y,
+        W - right,
+        y,
       );
-
-      doc.setFontSize(9);
-
-      doc.text(
-        cv.title,
-        24,
-        66,
-        {
-          maxWidth: sidebarW - 42,
-        },
+    } else {
+      doc.line(
+        left,
+        y,
+        W - right,
+        y,
       );
     }
 
-    let sideY = 105;
+    y += style === "compact" ? 9 : 13;
+  };
 
-    doc.setFontSize(8);
+  background();
+  drawSidebar();
 
-    for (const item of [
-      cv.phone,
-      cv.email,
-      cv.location,
-      cv.website,
-    ].filter(Boolean)) {
-      const lines = doc.splitTextToSize(
-        item,
-        sidebarW - 42,
-      ) as string[];
+  /* =====================================================
+     DECORATIVE PAGE DESIGNS
+  ===================================================== */
+
+  if (style === "formal") {
+    doc.setDrawColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+    doc.setLineWidth(0.8);
+    doc.rect(
+      17,
+      17,
+      W - 34,
+      H - 34,
+    );
+  }
+
+  if (style === "corporate") {
+    doc.setFillColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+    doc.rect(0, 0, 9, H, "F");
+  }
+
+  if (style === "creative") {
+    doc.setFillColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+    doc.circle(
+      W - 34,
+      32,
+      17,
+      "F",
+    );
+    doc.circle(
+      W - 72,
+      32,
+      8,
+      "F",
+    );
+  }
+
+  if (style === "designer") {
+    doc.setFillColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+    doc.rect(
+      W - 55,
+      0,
+      55,
+      H,
+      "F",
+    );
+  }
+
+  if (style === "premium") {
+    doc.setDrawColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+    doc.setLineWidth(2);
+    doc.line(
+      margin,
+      26,
+      W - margin,
+      26,
+    );
+  }
+
+  /* =====================================================
+     HEADER
+  ===================================================== */
+
+  const contact = [
+    cv.phone,
+    cv.email,
+    cv.location,
+    cv.website,
+  ]
+    .filter(Boolean)
+    .join("  •  ");
+
+  if (
+    style === "sidebar" ||
+    style === "sidebar-light" ||
+    style === "columns"
+  ) {
+    doc.setTextColor(255, 255, 255);
+
+    setText(
+      [255, 255, 255],
+      18,
+      true,
+    );
+
+    const sideNameLines =
+      doc.splitTextToSize(
+        cv.name || "Your Name",
+        sideW - 40,
+      );
+
+    doc.text(
+      sideNameLines,
+      22,
+      44,
+    );
+
+    let sy =
+      48 +
+      sideNameLines.length * 20;
+
+    if (cv.title) {
+      setText(
+        [240, 245, 248],
+        9,
+      );
+
+      const lines =
+        doc.splitTextToSize(
+          cv.title,
+          sideW - 40,
+        );
 
       doc.text(
         lines,
-        24,
-        sideY,
+        22,
+        sy,
       );
 
-      sideY +=
-        lines.length * 10 +
-        7;
+      sy +=
+        lines.length * 11 +
+        22;
+    } else {
+      sy += 20;
     }
 
-    const sideSkills = splitItems(cv.skills);
-
-    if (sideSkills.length) {
-      doc.setFont(
-        "helvetica",
-        "bold",
+    if (contact) {
+      setText(
+        [235, 242, 246],
+        8,
       );
 
-      doc.setFontSize(9);
+      const lines =
+        doc.splitTextToSize(
+          contact.replace(
+            /  •  /g,
+            "\n",
+          ),
+          sideW - 38,
+        );
+
+      doc.text(
+        lines,
+        22,
+        sy,
+      );
+
+      sy +=
+        lines.length * 10 +
+        20;
+    }
+
+    const skills =
+      splitItems(cv.skills);
+
+    if (skills.length) {
+      setText(
+        [255, 255, 255],
+        9,
+        true,
+      );
 
       doc.text(
         "SKILLS",
-        24,
-        sideY + 12,
+        22,
+        sy,
       );
 
-      sideY += 30;
+      sy += 15;
 
-      doc.setFont(
-        "helvetica",
-        "normal",
+      setText(
+        [240, 245, 248],
+        8,
       );
 
-      for (const skill of sideSkills.slice(0, 8)) {
+      for (const skill of skills.slice(0, 9)) {
+        const lines =
+          doc.splitTextToSize(
+            `• ${skill}`,
+            sideW - 32,
+          );
+
         doc.text(
-          `• ${skill}`,
-          24,
-          sideY,
-          {
-            maxWidth: sidebarW - 35,
-          },
+          lines,
+          22,
+          sy,
         );
 
-        sideY += 13;
+        sy +=
+          lines.length * 10 +
+          4;
       }
     }
 
     y = 48;
-  } else if (isBold) {
+
+    setText(
+      accent,
+      custom.nameSize,
+      true,
+    );
+
+    doc.text(
+      cv.name || "Your Name",
+      textX + custom.offsetX,
+      y,
+      { align },
+    );
+
+    y += 25;
+
+    if (cv.title) {
+      write(
+        cv.title,
+        11,
+        secondary,
+        false,
+        3,
+      );
+    }
+
+    if (contact) {
+      write(
+        contact,
+        8.5,
+        [95, 95, 95],
+        false,
+        7,
+      );
+    }
+  } else if (
+    style === "bold" ||
+    style === "executive"
+  ) {
     doc.setFillColor(
       accent[0],
       accent[1],
       accent[2],
     );
 
+    const headerH =
+      style === "executive"
+        ? 132
+        : 120;
+
     doc.rect(
       0,
       0,
-      pageW,
-      118,
+      W,
+      headerH,
       "F",
     );
 
-    doc.setTextColor(
-      255,
-      255,
-      255,
-    );
-
-    doc.setFont(
-      "helvetica",
-      "bold",
-    );
-
-    doc.setFontSize(
-      custom.nameSize,
+    setText(
+      [255, 255, 255],
+      custom.nameSize + (
+        style === "executive"
+          ? 3
+          : 0
+      ),
+      true,
     );
 
     doc.text(
       cv.name || "Your Name",
       textX,
-      48,
+      50,
       { align },
     );
 
     if (cv.title) {
-      doc.setFont(
-        "helvetica",
-        "normal",
+      setText(
+        [238, 244, 248],
+        12,
       );
-
-      doc.setFontSize(12);
 
       doc.text(
         cv.title,
         textX,
-        70,
+        74,
         { align },
       );
     }
 
     if (contact) {
-      doc.setFontSize(8.5);
+      setText(
+        [230, 238, 243],
+        8.5,
+      );
 
       doc.text(
         contact,
         textX,
-        93,
+        98,
         {
           align,
-          maxWidth: pageW - 92,
+          maxWidth: W - 90,
         },
       );
     }
 
-    y = 148;
-  } else if (isPremium) {
-    doc.setDrawColor(
-      accent[0],
-      accent[1],
-      accent[2],
-    );
-
-    doc.setLineWidth(2);
-
-    doc.line(
-      margin,
-      y,
-      pageW - margin,
-      y,
-    );
-
-    y += 25;
-
-    doc.setFont(
-      "helvetica",
-      "bold",
-    );
-
-    doc.setFontSize(
+    y = headerH + 28;
+  } else if (
+    style === "modern" ||
+    style === "modern-executive"
+  ) {
+    setText(
+      accent,
       custom.nameSize + 2,
-    );
-
-    doc.setTextColor(
-      accent[0],
-      accent[1],
-      accent[2],
+      true,
     );
 
     doc.text(
@@ -633,105 +866,92 @@ export function cvToPdfBlob(cv: CvData): Blob {
       { align },
     );
 
-    y += 22;
+    y += 25;
 
     if (cv.title) {
-      drawText(
+      write(
         cv.title,
         11,
+        [90, 95, 100],
         false,
-        [90, 90, 90],
         2,
       );
     }
 
     if (contact) {
-      drawText(
+      write(
         contact,
         8.5,
-        false,
         [100, 100, 100],
-        6,
+        false,
+        5,
       );
     }
 
-    doc.setDrawColor(
+    doc.setFillColor(
       accent[0],
       accent[1],
       accent[2],
     );
 
-    doc.line(
-      margin,
-      y,
-      pageW - margin,
-      y,
-    );
+    if (style === "modern-executive") {
+      doc.roundedRect(
+        left,
+        y,
+        width,
+        5,
+        2.5,
+        2.5,
+        "F",
+      );
+    } else {
+      doc.rect(
+        left,
+        y,
+        width,
+        3,
+        "F",
+      );
+    }
 
-    y += 16;
-  } else {
-    doc.setFont(
-      "helvetica",
-      "bold",
-    );
-
-    doc.setFontSize(
-      custom.nameSize,
-    );
-
-    doc.setTextColor(
-      accent[0],
-      accent[1],
-      accent[2],
+    y += 19;
+  } else if (
+    style === "premium" ||
+    style === "elegant"
+  ) {
+    setText(
+      accent,
+      custom.nameSize + 3,
+      true,
     );
 
     doc.text(
       cv.name || "Your Name",
       textX,
-      y,
+      y + 8,
       { align },
     );
 
-    y += 24;
+    y += 35;
 
     if (cv.title) {
-      doc.setFont(
-        "helvetica",
-        "normal",
-      );
-
-      doc.setFontSize(11);
-
-      doc.setTextColor(
-        90,
-        90,
-        90,
-      );
-
-      doc.text(
+      write(
         cv.title,
-        textX,
-        y,
-        { align },
+        11,
+        [90, 90, 90],
+        false,
+        2,
       );
-
-      y += 16;
     }
 
     if (contact) {
-      doc.setFontSize(8.5);
-
-      doc.text(
+      write(
         contact,
-        textX,
-        y,
-        {
-          align,
-          maxWidth: contentW,
-        },
+        8.5,
+        [105, 105, 105],
+        false,
+        7,
       );
-
-      y += 13;
     }
 
     doc.setDrawColor(
@@ -741,233 +961,312 @@ export function cvToPdfBlob(cv: CvData): Blob {
     );
 
     doc.setLineWidth(
-      cv.template === "minimal-professional"
-        ? 0.4
-        : 1,
+      style === "premium"
+        ? 1.5
+        : 0.8,
     );
 
     doc.line(
-      contentLeft,
-      y + 5,
-      pageW - contentRight,
-      y + 5,
+      left,
+      y,
+      W - right,
+      y,
     );
 
-    y += 21;
-  }
-
-  /* ---------------------------------------------------
-     SPECIAL TOP DESIGN
-  --------------------------------------------------- */
-
-  if (isCorporate) {
-    doc.setFillColor(
-      accent[0],
-      accent[1],
-      accent[2],
+    y += 17;
+  } else {
+    setText(
+      accent,
+      custom.nameSize,
+      true,
     );
 
-    doc.rect(
-      0,
-      0,
-      8,
-      pageH,
-      "F",
-    );
-  }
-
-  if (isCreative) {
-    doc.setFillColor(
-      accent[0],
-      accent[1],
-      accent[2],
+    doc.text(
+      cv.name || "Your Name",
+      textX,
+      y,
+      { align },
     );
 
-    doc.circle(
-      pageW - 28,
-      28,
-      10,
-      "F",
-    );
-  }
+    y += 25;
 
-  if (isFormal) {
+    if (cv.title) {
+      write(
+        cv.title,
+        11,
+        [95, 95, 95],
+        false,
+        2,
+      );
+    }
+
+    if (contact) {
+      write(
+        contact,
+        8.5,
+        [100, 100, 100],
+        false,
+        5,
+      );
+    }
+
     doc.setDrawColor(
       accent[0],
       accent[1],
       accent[2],
     );
 
-    doc.setLineWidth(0.7);
-
-    doc.rect(
-      18,
-      18,
-      pageW - 36,
-      pageH - 36,
+    doc.setLineWidth(
+      style === "minimal" ||
+      style === "ats"
+        ? 0.5
+        : 1,
     );
+
+    doc.line(
+      left,
+      y,
+      W - right,
+      y,
+    );
+
+    y += 18;
   }
 
-  /* ---------------------------------------------------
-     SUMMARY
-  --------------------------------------------------- */
+  /* =====================================================
+     SECTION CONTENT
+  ===================================================== */
 
   if (cv.summary.trim()) {
-    section("Profile Summary");
-    drawText(cv.summary.trim());
-  }
+    heading("Profile Summary");
 
-  /* ---------------------------------------------------
-     EXPERIENCE
-  --------------------------------------------------- */
-
-  const experience = cv.experience.filter(isFilled);
-
-  if (experience.length) {
-    section("Experience");
-
-    for (const entry of experience) {
-      if (entry.a) {
-        drawText(
-          entry.a,
-          custom.bodySize + 1,
-          true,
-          custom.textColor,
-          1,
-        );
-      }
-
-      const meta = [
-        entry.b,
-        entry.c,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-
-      if (meta) {
-        drawText(
-          meta,
-          Math.max(8, custom.bodySize - 0.5),
-          false,
-          [100, 100, 100],
-          2,
-        );
-      }
-
-      if (entry.d) {
-        drawText(
-          entry.d,
-          custom.bodySize,
-          false,
-          custom.textColor,
-          7,
-        );
-      }
-    }
-  }
-
-  /* ---------------------------------------------------
-     EDUCATION
-  --------------------------------------------------- */
-
-  const education = cv.education.filter(isFilled);
-
-  if (education.length) {
-    section("Education");
-
-    for (const entry of education) {
-      if (entry.a) {
-        drawText(
-          entry.a,
-          custom.bodySize + 1,
-          true,
-          custom.textColor,
-          1,
-        );
-      }
-
-      const meta = [
-        entry.b,
-        entry.c,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-
-      if (meta) {
-        drawText(
-          meta,
-          Math.max(8, custom.bodySize - 0.5),
-          false,
-          [100, 100, 100],
-          2,
-        );
-      }
-
-      if (entry.d) {
-        drawText(
-          entry.d,
-          custom.bodySize,
-          false,
-          custom.textColor,
-          7,
-        );
-      }
-    }
-  }
-
-  /* ---------------------------------------------------
-     SKILLS
-  --------------------------------------------------- */
-
-  const skills = splitItems(cv.skills);
-
-  if (skills.length && !isSidebar) {
-    section("Skills");
-
-    if (
-      cv.template === "creative" ||
-      cv.template === "designer"
-    ) {
-      drawText(
-        skills.join("  ◆  "),
-      );
-    } else {
-      drawText(
-        skills.join("  •  "),
-      );
-    }
-  }
-
-  /* ---------------------------------------------------
-     LANGUAGES
-  --------------------------------------------------- */
-
-  const languages = splitItems(cv.languages);
-
-  if (languages.length) {
-    section("Languages");
-
-    drawText(
-      languages.join("  •  "),
+    write(
+      cv.summary,
+      custom.bodySize,
+      custom.textColor,
+      false,
+      6,
     );
   }
 
-  /* ---------------------------------------------------
-     REFERENCES
-  --------------------------------------------------- */
+  const experience =
+    cv.experience.filter(filled);
 
-  const references = cv.references.filter(isFilled);
+  if (experience.length) {
+    heading("Experience");
+
+    for (const entry of experience) {
+      ensure(55);
+
+      if (style === "timeline") {
+        const dotX = left - 11;
+
+        doc.setFillColor(
+          accent[0],
+          accent[1],
+          accent[2],
+        );
+
+        doc.circle(
+          dotX,
+          y - 2,
+          4,
+          "F",
+        );
+
+        doc.setDrawColor(
+          secondary[0],
+          secondary[1],
+          secondary[2],
+        );
+
+        doc.setLineWidth(0.8);
+
+        doc.line(
+          dotX,
+          y + 3,
+          dotX,
+          y + 58,
+        );
+      }
+
+      if (entry.a) {
+        write(
+          entry.a,
+          custom.bodySize + 1,
+          custom.textColor,
+          true,
+          1,
+        );
+      }
+
+      const meta = [
+        entry.b,
+        entry.c,
+      ]
+        .filter(Boolean)
+        .join("  ·  ");
+
+      if (meta) {
+        write(
+          meta,
+          Math.max(
+            8,
+            custom.bodySize - 0.5,
+          ),
+          secondary,
+          false,
+          2,
+        );
+      }
+
+      if (entry.d) {
+        write(
+          entry.d,
+          custom.bodySize,
+          custom.textColor,
+          false,
+          8,
+        );
+      }
+    }
+  }
+
+  const education =
+    cv.education.filter(filled);
+
+  if (education.length) {
+    heading("Education");
+
+    for (const entry of education) {
+      if (style === "academic") {
+        doc.setFillColor(
+          secondary[0],
+          secondary[1],
+          secondary[2],
+        );
+
+        doc.rect(
+          left,
+          y - 7,
+          4,
+          34,
+          "F",
+        );
+      }
+
+      if (entry.a) {
+        write(
+          entry.a,
+          custom.bodySize + 1,
+          custom.textColor,
+          true,
+          1,
+        );
+      }
+
+      const meta = [
+        entry.b,
+        entry.c,
+      ]
+        .filter(Boolean)
+        .join("  ·  ");
+
+      if (meta) {
+        write(
+          meta,
+          Math.max(
+            8,
+            custom.bodySize - 0.5,
+          ),
+          secondary,
+          false,
+          2,
+        );
+      }
+
+      if (entry.d) {
+        write(
+          entry.d,
+          custom.bodySize,
+          custom.textColor,
+          false,
+          7,
+        );
+      }
+    }
+  }
+
+  const skills =
+    splitItems(cv.skills);
+
+  if (skills.length) {
+    heading("Skills");
+
+    if (
+      style === "creative" ||
+      style === "designer"
+    ) {
+      write(
+        skills.join("   ◆   "),
+        custom.bodySize,
+        custom.textColor,
+        false,
+        5,
+      );
+    } else if (
+      style === "student" ||
+      style === "graduate"
+    ) {
+      for (const skill of skills) {
+        write(
+          `• ${skill}`,
+          custom.bodySize,
+          custom.textColor,
+          false,
+          1,
+        );
+      }
+      y += 4;
+    } else {
+      write(
+        skills.join("   •   "),
+        custom.bodySize,
+        custom.textColor,
+        false,
+        5,
+      );
+    }
+  }
+
+  const languages =
+    splitItems(cv.languages);
+
+  if (languages.length) {
+    heading("Languages");
+
+    write(
+      languages.join("   •   "),
+      custom.bodySize,
+      custom.textColor,
+      false,
+      5,
+    );
+  }
+
+  const references =
+    cv.references.filter(filled);
 
   if (references.length) {
-    section("References");
+    heading("References");
 
     for (const entry of references) {
       if (entry.a) {
-        drawText(
+        write(
           entry.a,
           custom.bodySize + 0.5,
-          true,
           custom.textColor,
+          true,
           1,
         );
       }
@@ -977,25 +1276,28 @@ export function cvToPdfBlob(cv: CvData): Blob {
         entry.c,
       ]
         .filter(Boolean)
-        .join(" · ");
+        .join("  ·  ");
 
       if (meta) {
-        drawText(
+        write(
           meta,
-          Math.max(8, custom.bodySize - 0.5),
+          Math.max(
+            8,
+            custom.bodySize - 0.5,
+          ),
+          secondary,
           false,
-          [100, 100, 100],
           5,
         );
       }
     }
   }
 
-  /* ---------------------------------------------------
-     TIMELINE DESIGN
-  --------------------------------------------------- */
+  /* =====================================================
+     SPECIAL STYLE DETAILS
+  ===================================================== */
 
-  if (isTimeline) {
+  if (style === "photo") {
     doc.setDrawColor(
       accent[0],
       accent[1],
@@ -1004,44 +1306,101 @@ export function cvToPdfBlob(cv: CvData): Blob {
 
     doc.setLineWidth(1);
 
-    doc.line(
-      contentLeft - 10,
-      150,
-      contentLeft - 10,
-      pageH - 50,
+    doc.circle(
+      W - 82,
+      62,
+      30,
+    );
+
+    setText(
+      accent,
+      7,
+      true,
+    );
+
+    doc.text(
+      "PHOTO",
+      W - 82,
+      65,
+      { align: "center" },
     );
   }
 
-  /* ---------------------------------------------------
-     PAGE FOOTER
-  --------------------------------------------------- */
+  if (style === "international") {
+    doc.setFillColor(
+      secondary[0],
+      secondary[1],
+      secondary[2],
+    );
 
-  const pages = doc.getNumberOfPages();
+    doc.roundedRect(
+      left,
+      112,
+      width,
+      28,
+      4,
+      4,
+      "F",
+    );
+  }
+
+  if (style === "compact") {
+    doc.setDrawColor(
+      accent[0],
+      accent[1],
+      accent[2],
+    );
+
+    doc.setLineWidth(0.5);
+
+    doc.line(
+      left,
+      90,
+      W - right,
+      90,
+    );
+  }
+
+  /* =====================================================
+     FOOTER
+  ===================================================== */
+
+  const pages =
+    doc.getNumberOfPages();
 
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
 
-    doc.setFont(
-      "helvetica",
-      "normal",
-    );
-
-    doc.setFontSize(7);
-
-    doc.setTextColor(
-      140,
-      140,
-      140,
+    setText(
+      [145, 145, 145],
+      7,
+      false,
     );
 
     doc.text(
-      `${i} / ${pages}`,
-      pageW - margin,
-      pageH - 20,
-      {
-        align: "right",
-      },
+      `Page ${i} of ${pages}`,
+      W - margin,
+      H - 18,
+      { align: "right" },
     );
+
+    if (
+      style === "formal" &&
+      i === 1
+    ) {
+      doc.setDrawColor(
+        accent[0],
+        accent[1],
+        accent[2],
+      );
+
+      doc.line(
+        26,
+        H - 30,
+        W - 26,
+        H - 30,
+      );
+    }
   }
 
   return doc.output("blob");
