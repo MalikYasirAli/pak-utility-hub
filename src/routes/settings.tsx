@@ -17,7 +17,7 @@ import { clearAll } from "@/lib/storage";
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — Pak Utility Tools" },
+      { title: "Settings — Pak Utility Hub" },
       {
         name: "description",
         content: "Switch theme, change language between English and Urdu, and read our privacy policy.",
