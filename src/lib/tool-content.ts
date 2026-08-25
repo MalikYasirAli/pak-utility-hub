@@ -66,20 +66,16 @@ export const toolContent: Record<ToolKey, ToolInfo> = {
       "Download or share the PDF — a copy is also kept in My Files on your device.",
     ],
     faqs: [
-      {
-  q: "Which image formats can I use?",
-  a: "Any image your browser can open works, including JPG, PNG, WebP and usually HEIC on newer phones. Each picture becomes one page in the PDF.",
-      },
-      {
-  q: "Which image formats can I use?",
-  a: "You can use JPG, JPEG, PNG and WebP images. HEIC/HEIF files may not work on every browser or device, so if a HEIC photo is not accepted, convert it to JPG or PNG first.",
-      }, 
-      {
-  q: "How many images can I combine?",
-  a: "You can combine multiple images in one PDF, but there is a practical limit based on your device memory and image sizes. For best performance on a phone, use a reasonable number of images at a time. If processing becomes slow, split the images into two or more PDFs.",
-      },
-      {
-        q: "What does the compress option change?",
+  {
+    q: "Which image formats can I use?",
+    a: "You can use JPG, JPEG, PNG and WebP images. HEIC/HEIF files may not work on every browser or device, so if a HEIC photo is not accepted, convert it to JPG or PNG first.",
+  },
+  {
+    q: "How many images can I combine?",
+    a: "You can combine multiple images in one PDF, but there is a practical limit based on your device memory and image sizes. For best performance on a phone, use a reasonable number of images at a time. If processing becomes slow, split the images into two or more PDFs.",
+  },
+  {
+    q: "What does the compress option change?",
         a: "It re-encodes each picture at a smaller size and slightly lower JPEG quality before it is placed in the PDF, which usually reduces the file size a lot with little visible difference.",
       },
       {
