@@ -92,7 +92,7 @@ export type CvCustomization = {
   positionMode: CvPositionMode;
   offsetX: number;
   offsetY: number;
-  autoAdjust: boolean; // NEW: Auto-adjust content to fit page
+  autoAdjust: boolean;
 };
 
 export const defaultCvCustomization: CvCustomization = {
@@ -106,7 +106,7 @@ export const defaultCvCustomization: CvCustomization = {
   positionMode: "auto",
   offsetX: 0,
   offsetY: 0,
-  autoAdjust: true, // NEW: Default enabled
+  autoAdjust: true,
 };
 
 export type CvData = {
@@ -158,22 +158,16 @@ export const emptyCv = (): CvData => ({
 });
 
 /* =========================================================
-   PHOTO MANAGER - CENTRALIZED PHOTO HANDLING
+   PHOTO MANAGER
 ========================================================= */
 
 class PhotoManager {
   private photoData: string | null = null;
   private photoRendered: boolean = false;
-  private renderPosition: { x: number; y: number; size: number; shape: string } | null = null;
 
   setPhoto(photo: string): void {
     this.photoData = photo;
     this.photoRendered = false;
-    this.renderPosition = null;
-  }
-
-  getPhoto(): string | null {
-    return this.photoData;
   }
 
   hasPhoto(): boolean {
@@ -186,7 +180,6 @@ class PhotoManager {
 
   reset(): void {
     this.photoRendered = false;
-    this.renderPosition = null;
   }
 
   getImageFormat(photo: string): "JPEG" | "PNG" | "WEBP" {
@@ -203,13 +196,7 @@ class PhotoManager {
     size: number,
     shape: "circle" | "square" | "rounded" = "circle"
   ): boolean {
-    if (this.photoRendered) {
-      console.warn('⚠️ Photo already rendered - skipping duplicate');
-      return false;
-    }
-
-    if (!this.hasPhoto()) {
-      console.warn('⚠️ No photo to render');
+    if (this.photoRendered || !this.hasPhoto()) {
       return false;
     }
 
@@ -242,11 +229,9 @@ class PhotoManager {
       }
 
       this.photoRendered = true;
-      this.renderPosition = { x, y, size, shape };
-      console.log('✅ Photo rendered successfully:', { x, y, size, shape });
       return true;
     } catch (error) {
-      console.error('❌ Failed to render photo:', error);
+      console.warn("Photo render failed:", error);
       return false;
     }
   }
@@ -315,6 +300,12 @@ type Design = {
     shape: 'circle' | 'square' | 'rounded';
     size: number;
   };
+  layout: {
+    headerHeight: number;
+    sidebarWidth?: number;
+    columns: 'single' | 'two' | 'three';
+    spacing: 'compact' | 'normal' | 'spacious';
+  };
 };
 
 const designs: Record<CvProfessionalTemplate, Design> = {
@@ -322,151 +313,176 @@ const designs: Record<CvProfessionalTemplate, Design> = {
     accent: [38, 62, 94],
     secondary: [90, 100, 112],
     style: "classic",
-    photoConfig: { position: 'header', shape: 'circle', size: 60 }
+    photoConfig: { position: 'header', shape: 'circle', size: 60 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   executive: {
     accent: [29, 39, 62],
     secondary: [150, 125, 75],
     style: "executive",
-    photoConfig: { position: 'header', shape: 'circle', size: 75 }
+    photoConfig: { position: 'header', shape: 'circle', size: 75 },
+    layout: { headerHeight: 132, columns: 'single', spacing: 'normal' }
   },
   corporate: {
     accent: [25, 82, 135],
     secondary: [224, 235, 244],
     style: "corporate",
-    photoConfig: { position: 'header', shape: 'square', size: 55 }
+    photoConfig: { position: 'header', shape: 'square', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   "modern-business": {
     accent: [12, 122, 148],
     secondary: [225, 245, 247],
     style: "modern",
-    photoConfig: { position: 'top-right', shape: 'rounded', size: 55 }
+    photoConfig: { position: 'top-right', shape: 'rounded', size: 55 },
+    layout: { headerHeight: 100, columns: 'two', spacing: 'normal' }
   },
   "clean-professional": {
     accent: [45, 88, 108],
     secondary: [225, 231, 235],
     style: "clean",
-    photoConfig: { position: 'header', shape: 'circle', size: 55 }
+    photoConfig: { position: 'header', shape: 'circle', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   elegant: {
     accent: [106, 65, 91],
     secondary: [235, 224, 232],
     style: "elegant",
-    photoConfig: { position: 'top-right', shape: 'circle', size: 55 }
+    photoConfig: { position: 'top-right', shape: 'circle', size: 55 },
+    layout: { headerHeight: 100, columns: 'single', spacing: 'spacious' }
   },
   "minimal-professional": {
     accent: [58, 58, 58],
     secondary: [125, 125, 125],
     style: "minimal",
-    photoConfig: { position: 'header', shape: 'square', size: 50 }
+    photoConfig: { position: 'header', shape: 'square', size: 50 },
+    layout: { headerHeight: 70, columns: 'single', spacing: 'compact' }
   },
   "two-column": {
     accent: [43, 82, 118],
     secondary: [229, 237, 244],
     style: "columns",
-    photoConfig: { position: 'sidebar', shape: 'square', size: 70 }
+    photoConfig: { position: 'sidebar', shape: 'square', size: 70 },
+    layout: { headerHeight: 60, sidebarWidth: 155, columns: 'two', spacing: 'normal' }
   },
   sidebar: {
     accent: [32, 76, 104],
     secondary: [225, 235, 241],
     style: "sidebar",
-    photoConfig: { position: 'sidebar', shape: 'circle', size: 70 }
+    photoConfig: { position: 'sidebar', shape: 'circle', size: 70 },
+    layout: { headerHeight: 60, sidebarWidth: 170, columns: 'single', spacing: 'normal' }
   },
   "modern-sidebar": {
     accent: [11, 124, 122],
     secondary: [220, 242, 239],
     style: "sidebar-light",
-    photoConfig: { position: 'sidebar', shape: 'rounded', size: 65 }
+    photoConfig: { position: 'sidebar', shape: 'rounded', size: 65 },
+    layout: { headerHeight: 60, sidebarWidth: 165, columns: 'single', spacing: 'normal' }
   },
   "ats-friendly": {
     accent: [48, 55, 64],
     secondary: [110, 110, 110],
     style: "ats",
-    photoConfig: { position: 'none', shape: 'square', size: 0 }
+    photoConfig: { position: 'none', shape: 'square', size: 0 },
+    layout: { headerHeight: 70, columns: 'single', spacing: 'normal' }
   },
   "ats-professional": {
     accent: [32, 68, 98],
     secondary: [105, 110, 116],
     style: "ats",
-    photoConfig: { position: 'none', shape: 'square', size: 0 }
+    photoConfig: { position: 'none', shape: 'square', size: 0 },
+    layout: { headerHeight: 70, columns: 'two', spacing: 'normal' }
   },
   timeline: {
     accent: [45, 91, 121],
     secondary: [218, 229, 238],
     style: "timeline",
-    photoConfig: { position: 'header', shape: 'circle', size: 55 }
+    photoConfig: { position: 'header', shape: 'circle', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   academic: {
     accent: [63, 67, 91],
     secondary: [105, 105, 115],
     style: "academic",
-    photoConfig: { position: 'header', shape: 'square', size: 55 }
+    photoConfig: { position: 'header', shape: 'square', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   student: {
     accent: [38, 103, 136],
     secondary: [225, 239, 246],
     style: "student",
-    photoConfig: { position: 'header', shape: 'circle', size: 55 }
+    photoConfig: { position: 'header', shape: 'circle', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   "fresh-graduate": {
     accent: [23, 135, 143],
     secondary: [220, 243, 243],
     style: "graduate",
-    photoConfig: { position: 'header', shape: 'circle', size: 55 }
+    photoConfig: { position: 'header', shape: 'circle', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   creative: {
     accent: [139, 67, 89],
     secondary: [247, 225, 232],
     style: "creative",
-    photoConfig: { position: 'header', shape: 'circle', size: 60 }
+    photoConfig: { position: 'header', shape: 'circle', size: 60 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   designer: {
     accent: [101, 60, 126],
     secondary: [235, 222, 243],
     style: "designer",
-    photoConfig: { position: 'header', shape: 'square', size: 55 }
+    photoConfig: { position: 'header', shape: 'square', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   "photo-professional": {
     accent: [42, 76, 103],
     secondary: [225, 234, 241],
     style: "photo",
-    photoConfig: { position: 'header', shape: 'circle', size: 78 }
+    photoConfig: { position: 'header', shape: 'circle', size: 78 },
+    layout: { headerHeight: 120, columns: 'single', spacing: 'normal' }
   },
   international: {
     accent: [28, 91, 101],
     secondary: [222, 239, 241],
     style: "international",
-    photoConfig: { position: 'header', shape: 'rounded', size: 55 }
+    photoConfig: { position: 'header', shape: 'rounded', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   compact: {
     accent: [62, 73, 84],
     secondary: [225, 228, 231],
     style: "compact",
-    photoConfig: { position: 'header', shape: 'square', size: 45 }
+    photoConfig: { position: 'header', shape: 'square', size: 45 },
+    layout: { headerHeight: 60, columns: 'two', spacing: 'compact' }
   },
   "bold-header": {
     accent: [25, 70, 111],
     secondary: [218, 230, 240],
     style: "bold",
-    photoConfig: { position: 'header', shape: 'circle', size: 65 }
+    photoConfig: { position: 'header', shape: 'circle', size: 65 },
+    layout: { headerHeight: 120, columns: 'single', spacing: 'normal' }
   },
   formal: {
     accent: [48, 52, 62],
     secondary: [120, 120, 120],
     style: "formal",
-    photoConfig: { position: 'header', shape: 'square', size: 55 }
+    photoConfig: { position: 'header', shape: 'square', size: 55 },
+    layout: { headerHeight: 80, columns: 'single', spacing: 'normal' }
   },
   premium: {
     accent: [111, 82, 42],
     secondary: [241, 233, 216],
     style: "premium",
-    photoConfig: { position: 'header', shape: 'circle', size: 60 }
+    photoConfig: { position: 'header', shape: 'circle', size: 60 },
+    layout: { headerHeight: 100, columns: 'single', spacing: 'spacious' }
   },
   "modern-executive": {
     accent: [28, 79, 108],
     secondary: [222, 235, 242],
     style: "modern-executive",
-    photoConfig: { position: 'top-right', shape: 'rounded', size: 55 }
+    photoConfig: { position: 'top-right', shape: 'rounded', size: 55 },
+    layout: { headerHeight: 100, columns: 'two', spacing: 'normal' }
   },
 };
 
@@ -492,17 +508,21 @@ const filled = (entry: CvEntry) =>
   );
 
 /* =========================================================
-   CONTENT AUTO-ADJUSTMENT HELPER
-   ========================================================= */
+   CONTENT AUTO-ADJUSTMENT
+========================================================= */
 
 function calculateContentSize(
   cv: CvData,
   custom: CvCustomization,
   style: string,
   width: number,
-): number {
+  layout: Design['layout']
+): { totalHeight: number; suggestedBodySize: number; suggestedNameSize: number; suggestedHeadingSize: number } {
   let totalHeight = 0;
   const baseFontSize = custom.bodySize;
+  const pageHeight = 841.89; // A4 height in points
+  const margin = 44;
+  const availableHeight = pageHeight - (margin * 2) - 50; // Leave footer space
   
   // Helper to estimate text height
   const estimateTextHeight = (text: string, fontSize: number, maxWidth: number): number => {
@@ -513,9 +533,7 @@ function calculateContentSize(
   };
 
   // Header height
-  const headerHeight = style === "bold" || style === "executive" ? 132 : 
-                       style === "photo" ? 120 : 
-                       style === "modern" || style === "modern-executive" ? 100 : 80;
+  const headerHeight = layout.headerHeight || 80;
   totalHeight += headerHeight;
 
   // Name
@@ -537,15 +555,15 @@ function calculateContentSize(
 
   // Summary
   if (cv.summary) {
-    totalHeight += 20; // Heading
+    totalHeight += 20;
     totalHeight += estimateTextHeight(cv.summary, baseFontSize, width);
     totalHeight += 8;
   }
 
-  // Experience entries
+  // Experience
   const experience = cv.experience.filter(filled);
   for (const entry of experience) {
-    totalHeight += 20; // Heading
+    totalHeight += 20;
     if (entry.a) totalHeight += estimateTextHeight(entry.a, baseFontSize + 1, width) + 4;
     const meta = [entry.b, entry.c].filter(Boolean).join("  ·  ");
     if (meta) totalHeight += 12;
@@ -553,10 +571,10 @@ function calculateContentSize(
     totalHeight += 6;
   }
 
-  // Education entries
+  // Education
   const education = cv.education.filter(filled);
   for (const entry of education) {
-    totalHeight += 20; // Heading
+    totalHeight += 20;
     if (entry.a) totalHeight += estimateTextHeight(entry.a, baseFontSize + 1, width) + 4;
     const meta = [entry.b, entry.c].filter(Boolean).join("  ·  ");
     if (meta) totalHeight += 12;
@@ -591,14 +609,25 @@ function calculateContentSize(
     totalHeight += 6;
   }
 
-  // Footer
-  totalHeight += 30;
+  totalHeight += 30; // Footer
 
-  return totalHeight;
+  // Calculate suggested font sizes
+  let suggestedBodySize = baseFontSize;
+  let suggestedNameSize = custom.nameSize;
+  let suggestedHeadingSize = custom.headingSize;
+
+  if (custom.autoAdjust && totalHeight > availableHeight) {
+    const ratio = availableHeight / totalHeight;
+    suggestedBodySize = Math.max(7, baseFontSize * Math.min(ratio, 1));
+    suggestedNameSize = Math.max(16, custom.nameSize * Math.min(ratio, 1));
+    suggestedHeadingSize = Math.max(8, custom.headingSize * Math.min(ratio, 1));
+  }
+
+  return { totalHeight, suggestedBodySize, suggestedNameSize, suggestedHeadingSize };
 }
 
 /* =========================================================
-   CV TO PDF - MAIN FUNCTION WITH AUTO-ADJUSTMENT
+   CV TO PDF
 ========================================================= */
 
 export function cvToPdfBlob(
@@ -610,15 +639,14 @@ export function cvToPdfBlob(
     photoManager.setPhoto(cv.photo);
   }
 
-  // A4 Page Size: 595.28 x 841.89 points
   const doc = new jsPDF({
     unit: "pt",
     format: "a4",
     compress: true,
   });
 
-  const W = doc.internal.pageSize.getWidth(); // 595.28
-  const H = doc.internal.pageSize.getHeight(); // 841.89
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
 
   const custom = getCustomization(cv);
   const template = designs[cv.template as CvProfessionalTemplate] ?? designs["professional-classic"];
@@ -626,44 +654,25 @@ export function cvToPdfBlob(
   const secondary = template.secondary;
   const style = template.style;
   const photoConfig = template.photoConfig;
-
-  // Calculate optimal font sizes based on content
-  let bodySize = custom.bodySize;
-  let nameSize = custom.nameSize;
-  let headingSize = custom.headingSize;
-
-  if (custom.autoAdjust) {
-    const margin = style === "compact" ? 32 : style === "formal" ? 48 : 44;
-    const sidebar = style === "sidebar" || style === "sidebar-light" || style === "columns";
-    const sideW = style === "columns" ? 155 : 170;
-    const left = sidebar ? sideW + 28 : margin;
-    const right = margin;
-    const width = W - left - right;
-
-    // Calculate estimated content height
-    const estimatedHeight = calculateContentSize(cv, custom, style, width);
-    const availableHeight = H - 80; // Leave margin for header/footer
-
-    // If content is too much, reduce font sizes proportionally
-    if (estimatedHeight > availableHeight) {
-      const ratio = availableHeight / estimatedHeight;
-      // Reduce font sizes but keep minimum readability
-      bodySize = Math.max(7, custom.bodySize * Math.min(ratio, 1));
-      nameSize = Math.max(16, custom.nameSize * Math.min(ratio, 1));
-      headingSize = Math.max(8, custom.headingSize * Math.min(ratio, 1));
-      
-      console.log(`📏 Auto-adjust: Body ${custom.bodySize}→${bodySize}, Name ${custom.nameSize}→${nameSize}`);
-    }
-  }
+  const layout = template.layout;
 
   const margin = style === "compact" ? 32 : style === "formal" ? 48 : 44;
   let y = margin;
 
   const sidebar = style === "sidebar" || style === "sidebar-light" || style === "columns";
-  const sideW = style === "columns" ? 155 : 170;
+  const sideW = layout.sidebarWidth || 170;
   const left = sidebar ? sideW + 28 : margin;
   const right = margin;
   const width = W - left - right;
+
+  // Auto-adjust font sizes
+  const { suggestedBodySize, suggestedNameSize, suggestedHeadingSize } = calculateContentSize(
+    cv, custom, style, width, layout
+  );
+
+  const bodySize = suggestedBodySize;
+  const nameSize = suggestedNameSize;
+  const headingSize = suggestedHeadingSize;
 
   const align = custom.textAlign === "center" ? "center" : custom.textAlign === "right" ? "right" : "left";
   const textX = align === "center" ? left + width / 2 : align === "right" ? W - right : left;
@@ -740,7 +749,7 @@ export function cvToPdfBlob(
   };
 
   /* =======================================================
-     RENDER PHOTO - SINGLE SOURCE OF TRUTH
+     RENDER PHOTO
   ======================================================= */
 
   const renderPhotoIfNeeded = (
@@ -901,7 +910,7 @@ export function cvToPdfBlob(
 
   else if (style === "bold" || style === "executive") {
     doc.setFillColor(accent[0], accent[1], accent[2]);
-    const headerH = style === "executive" ? 132 : 120;
+    const headerH = layout.headerHeight || 120;
     doc.rect(0, 0, W, headerH, "F");
 
     const photoSize = style === "executive" ? 75 : 65;
