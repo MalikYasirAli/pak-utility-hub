@@ -2,7 +2,7 @@ import { canonical } from "@/lib/site";
 import { ToolContent, faqJsonLd } from "@/components/ToolContent";
 import { toolContent } from "@/lib/tool-content";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { toast } from "sonner";
 import {
   Download,
@@ -14,6 +14,11 @@ import {
   ChevronDown,
   RotateCcw,
   Upload,
+  Crop,
+  ZoomIn,
+  ZoomOut,
+  Move,
+  X,
 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
@@ -21,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Slider } from "@/components/ui/slider";
 
 import {
   Accordion,
@@ -144,6 +150,193 @@ function hexToRgb(
   ];
 }
 
+/* =========================================================
+   PHOTO EDITOR COMPONENT - CROP, ZOOM, POSITION
+========================================================= */
+
+function PhotoEditor({
+  photo,
+  onSave,
+  onCancel,
+}: {
+  photo: string;
+  onSave: (editedPhoto: string) => void;
+  onCancel: () => void;
+}) {
+  const [zoom, setZoom] = useState(1);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Apply zoom and position to photo
+  const applyEdits = () => {
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const img = new Image();
+    img.src = photo;
+    img.onload = () => {
+      const containerWidth = container.clientWidth;
+      const containerHeight = container.clientHeight;
+      
+      canvas.width = containerWidth;
+      canvas.height = containerHeight;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Calculate image dimensions with zoom
+      const baseSize = Math.min(containerWidth, containerHeight) * 0.8;
+      const size = baseSize * zoom;
+      
+      const x = (containerWidth - size) / 2 + position.x;
+      const y = (containerHeight - size) / 2 + position.y;
+
+      // Draw image with circle clip
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(containerWidth / 2, containerHeight / 2, baseSize / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.drawImage(img, x, y, size, size);
+      ctx.restore();
+
+      // Draw border
+      ctx.beginPath();
+      ctx.arc(containerWidth / 2, containerHeight / 2, baseSize / 2, 0, Math.PI * 2);
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    };
+  };
+
+  useEffect(() => {
+    applyEdits();
+  }, [photo, zoom, position]);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStart({ x: e.clientX - position.x, y: e.clientY - position.y });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    setPosition({
+      x: e.clientX - dragStart.x,
+      y: e.clientY - dragStart.y,
+    });
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const saveEdits = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const edited = canvas.toDataURL('image/jpeg', 0.9);
+    onSave(edited);
+    toast.success('Photo updated successfully!');
+  };
+
+  const resetEdits = () => {
+    setZoom(1);
+    setPosition({ x: 0, y: 0 });
+    toast.info('Photo reset to original');
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-bold">Edit Photo</h3>
+          <button
+            onClick={onCancel}
+            className="rounded-full p-1 hover:bg-gray-100"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+
+        <div
+          ref={containerRef}
+          className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-full border-2 border-primary"
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+        >
+          <canvas
+            ref={canvasRef}
+            className="size-full cursor-move"
+          />
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="rounded-full border-2 border-dashed border-white/30 size-full" />
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-4">
+          <div>
+            <Label className="flex items-center gap-2">
+              <ZoomIn className="size-4" />
+              Zoom
+              <ZoomOut className="size-4 ml-2" />
+            </Label>
+            <Slider
+              min={0.5}
+              max={2}
+              step={0.05}
+              value={[zoom]}
+              onValueChange={(val) => setZoom(val[0])}
+              className="mt-2"
+            />
+          </div>
+
+          <div>
+            <Label className="flex items-center gap-2">
+              <Move className="size-4" />
+              Position (Drag image to adjust)
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Click and drag the image to reposition
+            </p>
+          </div>
+
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={resetEdits}
+            >
+              Reset
+            </Button>
+            <Button
+              type="button"
+              className="flex-1"
+              onClick={saveEdits}
+            >
+              <Check className="size-4" />
+              Apply
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
+
 function CvMakerPage() {
   const { t } = useSettings();
 
@@ -160,6 +353,12 @@ function CvMakerPage() {
 
   const [showCustomization, setShowCustomization] =
     useState(false);
+
+  const [showPhotoEditor, setShowPhotoEditor] =
+    useState(false);
+
+  const [tempPhoto, setTempPhoto] =
+    useState<string | null>(null);
 
   useEffect(() => {
     const raw =
@@ -376,6 +575,14 @@ function CvMakerPage() {
       cv.phone.trim() ||
       cv.location.trim(),
     );
+
+  // Get photo shape for template
+  const getPhotoShape = (templateId: string): 'circle' | 'square' | 'rounded' => {
+    const template = professionalTemplates.find(t => t.id === templateId);
+    return template?.photoShape || 'circle';
+  };
+
+  const photoShape = getPhotoShape(cv.template as string);
 
   const entrySection = (
     section:
@@ -621,28 +828,43 @@ function CvMakerPage() {
                 />
               </div>
 
-              {/* PROFILE PICTURE UPLOAD */}
+              {/* PROFILE PICTURE UPLOAD - UPDATED WITH EDITOR */}
               <div>
                 <Label>Profile Picture</Label>
                 
                 <div className="mt-1 flex items-center gap-4">
-                  {/* Preview */}
+                  {/* Preview with template shape */}
                   {cv.photo && (
-                    <img 
-                      src={cv.photo} 
-                      alt="Profile" 
-                      className="size-16 rounded-full object-cover border-2 border-primary"
-                    />
+                    <div 
+                      className={`size-16 overflow-hidden border-2 border-primary ${
+                        photoShape === 'circle' ? 'rounded-full' : 
+                        photoShape === 'rounded' ? 'rounded-xl' : 
+                        'rounded-none'
+                      }`}
+                    >
+                      <img 
+                        src={cv.photo} 
+                        alt="Profile" 
+                        className="size-full object-cover"
+                      />
+                    </div>
                   )}
                   
                   {/* Upload Button */}
                   <div className="relative">
                     <input
                       type="file"
-                      accept="image/png, image/jpeg, image/jpg"
+                      accept="image/png, image/jpeg, image/jpg, image/webp"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
+                        
+                        // Validate file type
+                        const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+                        if (!validTypes.includes(file.type)) {
+                          toast.error('Please upload PNG, JPG, or WebP format');
+                          return;
+                        }
                         
                         const reader = new FileReader();
                         reader.onload = (event) => {
@@ -653,7 +875,7 @@ function CvMakerPage() {
                           img.src = base64;
                           img.onload = () => {
                             const canvas = document.createElement('canvas');
-                            const MAX_SIZE = 300;
+                            const MAX_SIZE = 400;
                             let width = img.width;
                             let height = img.height;
                             
@@ -674,7 +896,7 @@ function CvMakerPage() {
                             const ctx = canvas.getContext('2d');
                             ctx?.drawImage(img, 0, 0, width, height);
                             
-                            const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                            const compressed = canvas.toDataURL('image/jpeg', 0.8);
                             set('photo', compressed);
                             toast.success('Photo uploaded successfully!');
                           };
@@ -691,19 +913,30 @@ function CvMakerPage() {
                   </div>
                   
                   {cv.photo && (
-                    <Button 
-                      type="button" 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => set('photo', '')}
-                    >
-                      <Trash2 className="size-4 text-destructive" />
-                    </Button>
+                    <>
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setShowPhotoEditor(true)}
+                      >
+                        <Crop className="size-4" />
+                        Edit
+                      </Button>
+                      <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => set('photo', '')}
+                      >
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    </>
                   )}
                 </div>
                 
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Upload JPG or PNG (max 300px, recommended)
+                  Upload PNG, JPG, or WebP (max 400px) • Shape: {photoShape}
                 </p>
               </div>
 
@@ -1039,12 +1272,24 @@ function CvMakerPage() {
 
         <ToolContent tool="cvMaker" />
       </div>
+
+      {/* PHOTO EDITOR MODAL */}
+      {showPhotoEditor && cv.photo && (
+        <PhotoEditor
+          photo={cv.photo}
+          onSave={(edited) => {
+            set('photo', edited);
+            setShowPhotoEditor(false);
+          }}
+          onCancel={() => setShowPhotoEditor(false)}
+        />
+      )}
     </AppShell>
   );
 }
 
 /* =========================================================
-   TEMPLATE GALLERY
+   TEMPLATE GALLERY - UPDATED WITH SHAPE INDICATOR
 ========================================================= */
 
 function TemplateGallery({
@@ -1135,7 +1380,7 @@ function TemplateGallery({
                   </p>
 
                   <p className="mt-0.5 text-[10px] text-muted-foreground">
-                    Unique professional layout
+                    Shape: {template.photoShape} • {template.photoPosition}
                   </p>
                 </div>
               </button>
@@ -1163,7 +1408,7 @@ function getTemplateLabel(
 }
 
 /* =========================================================
-   25 DISTINCT MINI DESIGNS
+   25 DISTINCT MINI DESIGNS - UPDATED WITH PHOTO SHAPES
 ========================================================= */
 
 const miniAccents = [
@@ -1227,6 +1472,10 @@ function MiniCvTemplate({
       .slice(0, 2)
       .join("")
       .toUpperCase();
+
+  // Get photo shape for this template
+  const photoShape = professionalTemplates.find(t => t.id === template)?.photoShape || 'circle';
+  const photoPosition = professionalTemplates.find(t => t.id === template)?.photoPosition || 'header';
 
   const lines = (
     count = 4,
@@ -1518,7 +1767,11 @@ function MiniCvTemplate({
               accent,
           }}
         >
-          <div className="mx-auto mb-2 flex size-8 items-center justify-center rounded-full bg-white/15 text-[7px] font-bold">
+          <div className={`mx-auto mb-2 flex size-8 items-center justify-center bg-white/15 text-[7px] font-bold ${
+            photoShape === 'circle' ? 'rounded-full' : 
+            photoShape === 'rounded' ? 'rounded-lg' : 
+            ''
+          }`}>
             {initials}
           </div>
           <div className="mb-2 text-[5px] font-bold">
@@ -1568,7 +1821,10 @@ function MiniCvTemplate({
               accent,
           }}
         >
-          <div className="text-[7px] font-black">
+          <div className={`text-[7px] font-black ${
+            photoShape === 'circle' ? 'rounded-full' : 
+            photoShape === 'rounded' ? 'rounded-lg' : ''
+          }`}>
             {initials}
           </div>
           <div className="mt-3 font-bold">
@@ -1612,7 +1868,11 @@ function MiniCvTemplate({
               accent,
           }}
         >
-          <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-white/15 text-[7px] font-bold">
+          <div className={`mb-3 flex size-9 items-center justify-center bg-white/15 text-[7px] font-bold ${
+            photoShape === 'circle' ? 'rounded-full' : 
+            photoShape === 'rounded' ? 'rounded-lg' : 
+            ''
+          }`}>
             {initials}
           </div>
           <div className="mb-1 text-[5px] font-black">
@@ -1830,7 +2090,11 @@ function MiniCvTemplate({
       <div className="h-full bg-white p-3 text-[5px]">
         <div className="flex items-center gap-2 border-b pb-3">
           <div
-            className="flex size-9 items-center justify-center rounded-full text-white"
+            className={`flex size-9 items-center justify-center text-white ${
+              photoShape === 'circle' ? 'rounded-full' : 
+              photoShape === 'rounded' ? 'rounded-lg' : 
+              ''
+            }`}
             style={{
               backgroundColor:
                 accent,
@@ -1949,11 +2213,19 @@ function MiniCvTemplate({
     return (
       <div className="h-full bg-white p-3 text-[5px]">
         <div className="flex items-center gap-3 border-b pb-3">
-          <div className="size-12 shrink-0 overflow-hidden rounded-full border-2" style={{ borderColor: accent }}>
+          <div className={`size-12 shrink-0 overflow-hidden border-2 ${
+            photoShape === 'circle' ? 'rounded-full' : 
+            photoShape === 'rounded' ? 'rounded-xl' : 
+            ''
+          }`} style={{ borderColor: accent }}>
             {cv.photo ? (
               <img src={cv.photo} alt="Profile" className="size-full object-cover" />
             ) : (
-              <div className="flex size-full items-center justify-center text-[5px] font-bold" style={{ color: accent }}>
+              <div className={`flex size-full items-center justify-center text-[5px] font-bold ${
+                photoShape === 'circle' ? 'rounded-full' : 
+                photoShape === 'rounded' ? 'rounded-xl' : 
+                ''
+              }`} style={{ color: accent, backgroundColor: `${accent}20` }}>
                 PHOTO
               </div>
             )}
@@ -2544,7 +2816,7 @@ function ColorPicker({
 }
 
 /* =========================================================
-   LIVE PREVIEW
+   LIVE PREVIEW - UPDATED WITH PHOTO SHAPES
 ========================================================= */
 
 function CvPreview({
@@ -2631,6 +2903,14 @@ function CvPreview({
     cv.template ===
       "executive";
 
+  // Get photo shape for preview
+  const getPhotoShape = (templateId: string): 'circle' | 'square' | 'rounded' => {
+    const template = professionalTemplates.find(t => t.id === templateId);
+    return template?.photoShape || 'circle';
+  };
+
+  const photoShape = getPhotoShape(cv.template as string);
+
   const list = (
     value: string,
   ) =>
@@ -2650,6 +2930,12 @@ function CvPreview({
         "right"
       ? "text-right"
       : "text-left";
+
+  // Photo container class based on shape
+  const photoContainerClass = 
+    photoShape === 'circle' ? 'rounded-full' :
+    photoShape === 'rounded' ? 'rounded-xl' :
+    '';
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-muted p-2 shadow-lg">
@@ -2680,12 +2966,12 @@ function CvPreview({
                   accent,
               }}
             >
-              {/* PHOTO IN SIDEBAR */}
-              <div className="mb-5 size-14 overflow-hidden rounded-full border-2 border-white/30">
+              {/* PHOTO IN SIDEBAR - WITH SHAPE */}
+              <div className={`mb-5 size-14 overflow-hidden border-2 border-white/30 ${photoContainerClass}`}>
                 {cv.photo ? (
                   <img src={cv.photo} alt="Profile" className="size-full object-cover" />
                 ) : (
-                  <div className="flex size-full items-center justify-center bg-white/15 text-lg font-bold">
+                  <div className={`flex size-full items-center justify-center bg-white/15 text-lg font-bold ${photoContainerClass}`}>
                     {getInitials(cv.name)}
                   </div>
                 )}
@@ -2760,6 +3046,7 @@ function CvPreview({
                 bold={
                   false
                 }
+                photoShape={photoShape}
               />
 
               <PreviewContent
@@ -2782,6 +3069,7 @@ function CvPreview({
               customization={
                 customization
               }
+              photoShape={photoShape}
             />
 
             <div className="p-7">
@@ -2807,11 +3095,13 @@ function PreviewHeader({
   accent,
   bold = false,
   customization,
+  photoShape,
 }: {
   cv: CvData;
   accent: string;
   bold?: boolean;
   customization: CvCustomization;
+  photoShape: 'circle' | 'square' | 'rounded';
 }) {
   const contact = [
     cv.phone,
@@ -2821,6 +3111,11 @@ function PreviewHeader({
   ]
     .filter(Boolean)
     .join("  |  ");
+
+  const photoContainerClass = 
+    photoShape === 'circle' ? 'rounded-full' :
+    photoShape === 'rounded' ? 'rounded-xl' :
+    '';
 
   if (bold) {
     return (
@@ -2836,7 +3131,7 @@ function PreviewHeader({
             <img 
               src={cv.photo} 
               alt="Profile" 
-              className="size-20 rounded-full object-cover border-2 border-white/30"
+              className={`size-20 object-cover border-2 border-white/30 ${photoContainerClass}`}
             />
           </div>
         )}
@@ -2880,7 +3175,7 @@ function PreviewHeader({
           <img 
             src={cv.photo} 
             alt="Profile" 
-            className="size-20 rounded-full object-cover border-2 border-primary"
+            className={`size-20 object-cover border-2 border-primary ${photoContainerClass}`}
           />
         </div>
       )}
