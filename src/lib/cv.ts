@@ -115,7 +115,7 @@ export type CvData = {
   skills: string;
   languages: string;
   references: CvEntry[];
-  photo?: string; // ✅ PROFILE PICTURE
+  photo?: string;
   customization?: CvCustomization;
 };
 
@@ -141,7 +141,7 @@ export const emptyCv = (): CvData => ({
   skills: "",
   languages: "",
   references: [newEntry()],
-  photo: "", // ✅ PROFILE PICTURE
+  photo: "",
   customization: { ...defaultCvCustomization },
 });
 
@@ -322,8 +322,32 @@ const filled = (e: CvEntry) =>
   Boolean(e.a || e.b || e.c || e.d);
 
 /* =========================================================
-   PHOTO HELPER FOR PDF
+   PHOTO HELPERS
+   IMPORTANT:
+   Supports JPEG / PNG / WEBP data URLs
 ========================================================= */
+
+const getImageFormat = (
+  photoBase64: string,
+): "JPEG" | "PNG" | "WEBP" => {
+  const lower = photoBase64.toLowerCase();
+
+  if (
+    lower.startsWith("data:image/png") ||
+    lower.includes(".png")
+  ) {
+    return "PNG";
+  }
+
+  if (
+    lower.startsWith("data:image/webp") ||
+    lower.includes(".webp")
+  ) {
+    return "WEBP";
+  }
+
+  return "JPEG";
+};
 
 const addPhotoToPdf = (
   doc: jsPDF,
@@ -334,24 +358,60 @@ const addPhotoToPdf = (
   shape: "circle" | "square" = "circle",
 ): void => {
   try {
-    if (!photoBase64) return;
-    
-    const imgData = photoBase64.split(",")[1] || photoBase64;
-    
-    if (shape === "circle") {
-      doc.saveGraphicsState();
-      doc.ellipse(x + size / 2, y + size / 2, size / 2, size / 2, "clip");
-      doc.addImage(imgData, "JPEG", x, y, size, size);
-      doc.restoreGraphicsState();
-      
-      doc.setDrawColor(200, 200, 200);
-      doc.setLineWidth(0.5);
-      doc.ellipse(x + size / 2, y + size / 2, size / 2, size / 2);
-    } else {
-      doc.addImage(imgData, "JPEG", x, y, size, size);
+    if (!photoBase64 || !photoBase64.trim()) {
+      return;
     }
-  } catch {
-    // Fallback: silent fail
+
+    const format = getImageFormat(photoBase64);
+
+    /*
+      Do NOT remove the data URL prefix.
+      jsPDF can correctly detect data URLs and this also
+      prevents PNG/WebP photos from being incorrectly treated
+      as JPEG.
+    */
+    const imgData = photoBase64.trim();
+
+    if (shape === "circle") {
+      /*
+        jsPDF clipping can behave differently between versions.
+        To keep PDF generation reliable, first draw the image.
+        Then draw a circular border over it.
+      */
+      doc.addImage(
+        imgData,
+        format,
+        x,
+        y,
+        size,
+        size,
+        undefined,
+        "FAST",
+      );
+
+      doc.setDrawColor(200, 200, 200);
+      doc.setLineWidth(0.8);
+
+      doc.ellipse(
+        x + size / 2,
+        y + size / 2,
+        size / 2,
+        size / 2,
+      );
+    } else {
+      doc.addImage(
+        imgData,
+        format,
+        x,
+        y,
+        size,
+        size,
+        undefined,
+        "FAST",
+      );
+    }
+  } catch (error) {
+    console.warn("CV photo could not be added to PDF:", error);
   }
 };
 
@@ -363,6 +423,7 @@ export function cvToPdfBlob(cv: CvData): Blob {
   const doc = new jsPDF({
     unit: "pt",
     format: "a4",
+    compress: true,
   });
 
   const W = doc.internal.pageSize.getWidth();
@@ -376,13 +437,14 @@ export function cvToPdfBlob(cv: CvData): Blob {
 
   const accent = template.accent;
   const secondary = template.secondary;
-
   const style = template.style;
 
   const margin =
-    style === "compact" ? 32 :
-    style === "formal" ? 48 :
-    44;
+    style === "compact"
+      ? 32
+      : style === "formal"
+        ? 48
+        : 44;
 
   let y = margin;
 
@@ -425,10 +487,12 @@ export function cvToPdfBlob(cv: CvData): Blob {
       color[1],
       color[2],
     );
+
     doc.setFont(
       "helvetica",
       bold ? "bold" : "normal",
     );
+
     doc.setFontSize(size);
   };
 
@@ -438,7 +502,14 @@ export function cvToPdfBlob(cv: CvData): Blob {
       custom.pageColor[1],
       custom.pageColor[2],
     );
-    doc.rect(0, 0, W, H, "F");
+
+    doc.rect(
+      0,
+      0,
+      W,
+      H,
+      "F",
+    );
   };
 
   const drawSidebar = () => {
@@ -480,14 +551,19 @@ export function cvToPdfBlob(cv: CvData): Blob {
     gap = 4,
     maxWidth = width,
   ) => {
-    if (!value.trim()) return;
+    if (!value || !value.trim()) return;
 
-    setText(color, size, bold);
+    setText(
+      color,
+      size,
+      bold,
+    );
 
-    const lines = doc.splitTextToSize(
-      value.trim(),
-      maxWidth,
-    ) as string[];
+    const lines =
+      doc.splitTextToSize(
+        value.trim(),
+        maxWidth,
+      ) as string[];
 
     for (const line of lines) {
       ensure(size + 8);
@@ -496,7 +572,9 @@ export function cvToPdfBlob(cv: CvData): Blob {
         line,
         textX + custom.offsetX,
         y + custom.offsetY,
-        { align },
+        {
+          align,
+        },
       );
 
       y += size + 3;
@@ -508,10 +586,12 @@ export function cvToPdfBlob(cv: CvData): Blob {
   const heading = (title: string) => {
     ensure(34);
 
-    y += style === "compact" ? 4 : 9;
+    y += style === "compact"
+      ? 4
+      : 9;
 
     setText(
-      accent,
+      custom.headingColor ?? accent,
       custom.headingSize,
       true,
     );
@@ -520,7 +600,9 @@ export function cvToPdfBlob(cv: CvData): Blob {
       title.toUpperCase(),
       textX + custom.offsetX,
       y + custom.offsetY,
-      { align },
+      {
+        align,
+      },
     );
 
     y += 6;
@@ -538,59 +620,73 @@ export function cvToPdfBlob(cv: CvData): Blob {
         : 0.9,
     );
 
-    if (
-      style === "academic" ||
-      style === "formal"
-    ) {
-      doc.line(
-        left,
-        y,
-        W - right,
-        y,
-      );
-    } else {
-      doc.line(
-        left,
-        y,
-        W - right,
-        y,
-      );
-    }
+    doc.line(
+      left,
+      y,
+      W - right,
+      y,
+    );
 
-    y += style === "compact" ? 9 : 13;
+    y += style === "compact"
+      ? 9
+      : 13;
   };
 
   background();
   drawSidebar();
 
   /* =====================================================
-     SIDEBAR PHOTO
+     SIDEBAR PHOTO / INITIALS
   ===================================================== */
 
   if (sidebar && cv.photo) {
     const photoSize = 70;
-    const photoX = (sideW - photoSize) / 2;
+    const photoX =
+      (sideW - photoSize) / 2;
     const photoY = 28;
-    
-    addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
-    
-    y = photoY + photoSize + 18;
+
+    addPhotoToPdf(
+      doc,
+      cv.photo,
+      photoX,
+      photoY,
+      photoSize,
+      "circle",
+    );
+
+    y =
+      photoY +
+      photoSize +
+      18;
   } else if (sidebar) {
-    doc.setTextColor(255, 255, 255);
-    setText([255, 255, 255], 18, true);
-    const initials = cv.name
-      .split(/\s+/)
-      .map((p) => p[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "CV";
-    
-    doc.text(initials, sideW / 2, 70, { align: "center" });
+    setText(
+      [255, 255, 255],
+      18,
+      true,
+    );
+
+    const initials =
+      cv.name
+        .split(/\s+/)
+        .map((p) => p[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase() || "CV";
+
+    doc.text(
+      initials,
+      sideW / 2,
+      70,
+      {
+        align: "center",
+      },
+    );
+
     y = 98;
   }
 
   /* =====================================================
-     DECORATIVE PAGE DESIGNS
+     DECORATIVE DESIGNS
   ===================================================== */
 
   if (style === "formal") {
@@ -599,7 +695,9 @@ export function cvToPdfBlob(cv: CvData): Blob {
       accent[1],
       accent[2],
     );
+
     doc.setLineWidth(0.8);
+
     doc.rect(
       17,
       17,
@@ -614,7 +712,14 @@ export function cvToPdfBlob(cv: CvData): Blob {
       accent[1],
       accent[2],
     );
-    doc.rect(0, 0, 9, H, "F");
+
+    doc.rect(
+      0,
+      0,
+      9,
+      H,
+      "F",
+    );
   }
 
   if (style === "creative") {
@@ -623,12 +728,14 @@ export function cvToPdfBlob(cv: CvData): Blob {
       accent[1],
       accent[2],
     );
+
     doc.circle(
       W - 34,
       32,
       17,
       "F",
     );
+
     doc.circle(
       W - 72,
       32,
@@ -643,6 +750,7 @@ export function cvToPdfBlob(cv: CvData): Blob {
       accent[1],
       accent[2],
     );
+
     doc.rect(
       W - 55,
       0,
@@ -658,7 +766,9 @@ export function cvToPdfBlob(cv: CvData): Blob {
       accent[1],
       accent[2],
     );
+
     doc.setLineWidth(2);
+
     doc.line(
       margin,
       26,
@@ -685,8 +795,6 @@ export function cvToPdfBlob(cv: CvData): Blob {
     style === "sidebar-light" ||
     style === "columns"
   ) {
-    doc.setTextColor(255, 255, 255);
-
     setText(
       [255, 255, 255],
       18,
@@ -813,8 +921,10 @@ export function cvToPdfBlob(cv: CvData): Blob {
     doc.text(
       cv.name || "Your Name",
       textX + custom.offsetX,
-      y,
-      { align },
+      y + custom.offsetY,
+      {
+        align,
+      },
     );
 
     y += 25;
@@ -861,21 +971,34 @@ export function cvToPdfBlob(cv: CvData): Blob {
       "F",
     );
 
-    // PHOTO IN HEADER
     if (cv.photo) {
-      const photoSize = style === "executive" ? 75 : 65;
-      const photoX = W - margin - photoSize - 10;
-      const photoY = (headerH - photoSize) / 2;
-      addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
+      const photoSize =
+        style === "executive"
+          ? 75
+          : 65;
+
+      const photoX =
+        W - margin - photoSize - 10;
+
+      const photoY =
+        (headerH - photoSize) / 2;
+
+      addPhotoToPdf(
+        doc,
+        cv.photo,
+        photoX,
+        photoY,
+        photoSize,
+        "circle",
+      );
     }
 
     setText(
       [255, 255, 255],
-      custom.nameSize + (
-        style === "executive"
+      custom.nameSize +
+        (style === "executive"
           ? 3
-          : 0
-      ),
+          : 0),
       true,
     );
 
@@ -883,7 +1006,9 @@ export function cvToPdfBlob(cv: CvData): Blob {
       cv.name || "Your Name",
       textX,
       50,
-      { align },
+      {
+        align,
+      },
     );
 
     if (cv.title) {
@@ -896,7 +1021,9 @@ export function cvToPdfBlob(cv: CvData): Blob {
         cv.title,
         textX,
         74,
-        { align },
+        {
+          align,
+        },
       );
     }
 
@@ -917,7 +1044,9 @@ export function cvToPdfBlob(cv: CvData): Blob {
       );
     }
 
-    y = headerH + 28;
+    y =
+      headerH +
+      28;
   } else if (
     style === "modern" ||
     style === "modern-executive"
@@ -930,9 +1059,11 @@ export function cvToPdfBlob(cv: CvData): Blob {
 
     doc.text(
       cv.name || "Your Name",
-      textX,
-      y,
-      { align },
+      textX + custom.offsetX,
+      y + custom.offsetY,
+      {
+        align,
+      },
     );
 
     y += 25;
@@ -957,12 +1088,27 @@ export function cvToPdfBlob(cv: CvData): Blob {
       );
     }
 
-    // PHOTO IN MODERN HEADER
     if (cv.photo) {
       const photoSize = 60;
-      const photoX = align === "left" ? margin : align === "center" ? (W - photoSize) / 2 : W - margin - photoSize;
+
+      const photoX =
+        align === "left"
+          ? margin
+          : align === "center"
+            ? (W - photoSize) / 2
+            : W - margin - photoSize;
+
       const photoY = y - 30;
-      addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
+
+      addPhotoToPdf(
+        doc,
+        cv.photo,
+        photoX,
+        photoY,
+        photoSize,
+        "circle",
+      );
+
       y += 20;
     }
 
@@ -1005,9 +1151,11 @@ export function cvToPdfBlob(cv: CvData): Blob {
 
     doc.text(
       cv.name || "Your Name",
-      textX,
-      y + 8,
-      { align },
+      textX + custom.offsetX,
+      y + 8 + custom.offsetY,
+      {
+        align,
+      },
     );
 
     y += 35;
@@ -1029,6 +1177,24 @@ export function cvToPdfBlob(cv: CvData): Blob {
         [105, 105, 105],
         false,
         7,
+      );
+    }
+
+    if (cv.photo) {
+      const photoSize = 60;
+
+      const photoX =
+        W - right - photoSize;
+
+      const photoY = margin;
+
+      addPhotoToPdf(
+        doc,
+        cv.photo,
+        photoX,
+        photoY,
+        photoSize,
+        "circle",
       );
     }
 
@@ -1061,9 +1227,11 @@ export function cvToPdfBlob(cv: CvData): Blob {
 
     doc.text(
       cv.name || "Your Name",
-      textX,
-      y,
-      { align },
+      textX + custom.offsetX,
+      y + custom.offsetY,
+      {
+        align,
+      },
     );
 
     y += 25;
@@ -1088,13 +1256,26 @@ export function cvToPdfBlob(cv: CvData): Blob {
       );
     }
 
-    // PHOTO IN NORMAL HEADER
     if (cv.photo) {
       const photoSize = 60;
-      const photoX = align === "left" ? margin : align === "center" ? (W - photoSize) / 2 : W - margin - photoSize;
-      const photoY = y - 25;
-      addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
-      y += 20;
+
+      const photoX =
+        align === "left"
+          ? W - margin - photoSize
+          : align === "center"
+            ? (W - photoSize) / 2
+            : margin;
+
+      const photoY = margin;
+
+      addPhotoToPdf(
+        doc,
+        cv.photo,
+        photoX,
+        photoY,
+        photoSize,
+        "circle",
+      );
     }
 
     doc.setDrawColor(
@@ -1121,31 +1302,72 @@ export function cvToPdfBlob(cv: CvData): Blob {
   }
 
   /* =====================================================
-     PHOTO PROFESSIONAL TEMPLATE
+     PHOTO PROFESSIONAL
   ===================================================== */
 
   if (style === "photo") {
+    const photoSize = 72;
+    const photoX = W - margin - photoSize;
+    const photoY = 30;
+
     if (cv.photo) {
-      const photoSize = 60;
-      const photoX = W - 100;
-      const photoY = 30;
-      
-      addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
-      
-      doc.setDrawColor(accent[0], accent[1], accent[2]);
+      addPhotoToPdf(
+        doc,
+        cv.photo,
+        photoX,
+        photoY,
+        photoSize,
+        "circle",
+      );
+
+      doc.setDrawColor(
+        accent[0],
+        accent[1],
+        accent[2],
+      );
+
       doc.setLineWidth(1.2);
-      doc.ellipse(photoX + photoSize / 2, photoY + photoSize / 2, photoSize / 2, photoSize / 2);
+
+      doc.ellipse(
+        photoX + photoSize / 2,
+        photoY + photoSize / 2,
+        photoSize / 2,
+        photoSize / 2,
+      );
     } else {
-      doc.setDrawColor(accent[0], accent[1], accent[2]);
+      doc.setDrawColor(
+        accent[0],
+        accent[1],
+        accent[2],
+      );
+
       doc.setLineWidth(1);
-      doc.circle(W - 82, 62, 30);
-      setText(accent, 7, true);
-      doc.text("PHOTO", W - 82, 65, { align: "center" });
+
+      doc.circle(
+        W - 82,
+        62,
+        30,
+      );
+
+      setText(
+        accent,
+        7,
+        true,
+      );
+
+      doc.text(
+        "PHOTO",
+        W - 82,
+        65,
+        {
+          align: "center",
+        },
+      );
     }
   }
 
   /* =====================================================
-     SECTION CONTENT
+     PROFILE SUMMARY
   ===================================================== */
 
   if (cv.summary.trim()) {
@@ -1159,6 +1381,10 @@ export function cvToPdfBlob(cv: CvData): Blob {
       6,
     );
   }
+
+  /* =====================================================
+     EXPERIENCE
+  ===================================================== */
 
   const experience =
     cv.experience.filter(filled);
@@ -1243,6 +1469,10 @@ export function cvToPdfBlob(cv: CvData): Blob {
     }
   }
 
+  /* =====================================================
+     EDUCATION
+  ===================================================== */
+
   const education =
     cv.education.filter(filled);
 
@@ -1308,6 +1538,10 @@ export function cvToPdfBlob(cv: CvData): Blob {
     }
   }
 
+  /* =====================================================
+     SKILLS
+  ===================================================== */
+
   const skills =
     splitItems(cv.skills);
 
@@ -1338,6 +1572,7 @@ export function cvToPdfBlob(cv: CvData): Blob {
           1,
         );
       }
+
       y += 4;
     } else {
       write(
@@ -1349,6 +1584,10 @@ export function cvToPdfBlob(cv: CvData): Blob {
       );
     }
   }
+
+  /* =====================================================
+     LANGUAGES
+  ===================================================== */
 
   const languages =
     splitItems(cv.languages);
@@ -1364,6 +1603,10 @@ export function cvToPdfBlob(cv: CvData): Blob {
       5,
     );
   }
+
+  /* =====================================================
+     REFERENCES
+  ===================================================== */
 
   const references =
     cv.references.filter(filled);
@@ -1397,6 +1640,16 @@ export function cvToPdfBlob(cv: CvData): Blob {
             custom.bodySize - 0.5,
           ),
           secondary,
+          false,
+          5,
+        );
+      }
+
+      if (entry.d) {
+        write(
+          entry.d,
+          custom.bodySize,
+          custom.textColor,
           false,
           5,
         );
@@ -1450,7 +1703,11 @@ export function cvToPdfBlob(cv: CvData): Blob {
   const pages =
     doc.getNumberOfPages();
 
-  for (let i = 1; i <= pages; i++) {
+  for (
+    let i = 1;
+    i <= pages;
+    i++
+  ) {
     doc.setPage(i);
 
     setText(
@@ -1463,7 +1720,9 @@ export function cvToPdfBlob(cv: CvData): Blob {
       `Page ${i} of ${pages}`,
       W - margin,
       H - 18,
-      { align: "right" },
+      {
+        align: "right",
+      },
     );
 
     if (
