@@ -92,6 +92,7 @@ export type CvCustomization = {
   positionMode: CvPositionMode;
   offsetX: number;
   offsetY: number;
+  autoAdjust: boolean; // NEW: Auto-adjust content to fit page
 };
 
 export const defaultCvCustomization: CvCustomization = {
@@ -105,6 +106,7 @@ export const defaultCvCustomization: CvCustomization = {
   positionMode: "auto",
   offsetX: 0,
   offsetY: 0,
+  autoAdjust: true, // NEW: Default enabled
 };
 
 export type CvData = {
@@ -157,7 +159,6 @@ export const emptyCv = (): CvData => ({
 
 /* =========================================================
    PHOTO MANAGER - CENTRALIZED PHOTO HANDLING
-   PREVENTS DUPLICATE PHOTO RENDERING
 ========================================================= */
 
 class PhotoManager {
@@ -202,7 +203,6 @@ class PhotoManager {
     size: number,
     shape: "circle" | "square" | "rounded" = "circle"
   ): boolean {
-    // PREVENT DUPLICATE RENDERING - CRITICAL FIX
     if (this.photoRendered) {
       console.warn('⚠️ Photo already rendered - skipping duplicate');
       return false;
@@ -216,7 +216,6 @@ class PhotoManager {
     try {
       const format = this.getImageFormat(this.photoData!);
       
-      // Add image to PDF
       doc.addImage(
         this.photoData!,
         format,
@@ -228,7 +227,6 @@ class PhotoManager {
         "FAST"
       );
 
-      // Apply shape (circle, square, or rounded)
       if (shape === "circle") {
         doc.setDrawColor(200, 200, 200);
         doc.setLineWidth(0.8);
@@ -238,7 +236,6 @@ class PhotoManager {
         doc.setLineWidth(0.8);
         doc.roundedRect(x, y, size, size, 8, 8);
       } else {
-        // Square - add border
         doc.setDrawColor(200, 200, 200);
         doc.setLineWidth(0.8);
         doc.rect(x, y, size, size);
@@ -254,7 +251,6 @@ class PhotoManager {
     }
   }
 
-  // Get template-specific photo config
   getTemplatePhotoConfig(templateId: CvProfessionalTemplate): {
     shape: 'circle' | 'square' | 'rounded';
     position: 'header' | 'sidebar' | 'top-right' | 'none';
@@ -280,7 +276,6 @@ class PhotoManager {
   }
 }
 
-// Singleton instance
 const photoManager = new PhotoManager();
 
 /* =========================================================
@@ -497,29 +492,133 @@ const filled = (entry: CvEntry) =>
   );
 
 /* =========================================================
-   CV TO PDF - MAIN FUNCTION
-   PHOTO RENDERED ONLY ONCE
+   CONTENT AUTO-ADJUSTMENT HELPER
+   ========================================================= */
+
+function calculateContentSize(
+  cv: CvData,
+  custom: CvCustomization,
+  style: string,
+  width: number,
+): number {
+  let totalHeight = 0;
+  const baseFontSize = custom.bodySize;
+  
+  // Helper to estimate text height
+  const estimateTextHeight = (text: string, fontSize: number, maxWidth: number): number => {
+    if (!text) return 0;
+    const avgCharsPerLine = Math.floor(maxWidth / (fontSize * 0.6));
+    const lines = Math.ceil(text.length / avgCharsPerLine);
+    return lines * (fontSize + 3);
+  };
+
+  // Header height
+  const headerHeight = style === "bold" || style === "executive" ? 132 : 
+                       style === "photo" ? 120 : 
+                       style === "modern" || style === "modern-executive" ? 100 : 80;
+  totalHeight += headerHeight;
+
+  // Name
+  totalHeight += custom.nameSize + 10;
+  
+  // Title
+  if (cv.title) {
+    totalHeight += 14;
+  }
+  
+  // Contact
+  const contact = [cv.phone, cv.email, cv.location, cv.website].filter(Boolean).join("  •  ");
+  if (contact) {
+    totalHeight += 12;
+  }
+
+  // Separator line
+  totalHeight += 10;
+
+  // Summary
+  if (cv.summary) {
+    totalHeight += 20; // Heading
+    totalHeight += estimateTextHeight(cv.summary, baseFontSize, width);
+    totalHeight += 8;
+  }
+
+  // Experience entries
+  const experience = cv.experience.filter(filled);
+  for (const entry of experience) {
+    totalHeight += 20; // Heading
+    if (entry.a) totalHeight += estimateTextHeight(entry.a, baseFontSize + 1, width) + 4;
+    const meta = [entry.b, entry.c].filter(Boolean).join("  ·  ");
+    if (meta) totalHeight += 12;
+    if (entry.d) totalHeight += estimateTextHeight(entry.d, baseFontSize, width) + 8;
+    totalHeight += 6;
+  }
+
+  // Education entries
+  const education = cv.education.filter(filled);
+  for (const entry of education) {
+    totalHeight += 20; // Heading
+    if (entry.a) totalHeight += estimateTextHeight(entry.a, baseFontSize + 1, width) + 4;
+    const meta = [entry.b, entry.c].filter(Boolean).join("  ·  ");
+    if (meta) totalHeight += 12;
+    if (entry.d) totalHeight += estimateTextHeight(entry.d, baseFontSize, width) + 8;
+    totalHeight += 6;
+  }
+
+  // Skills
+  const skills = splitItems(cv.skills);
+  if (skills.length) {
+    totalHeight += 20;
+    totalHeight += estimateTextHeight(skills.join("   •   "), baseFontSize, width);
+    totalHeight += 8;
+  }
+
+  // Languages
+  const languages = splitItems(cv.languages);
+  if (languages.length) {
+    totalHeight += 20;
+    totalHeight += estimateTextHeight(languages.join("   •   "), baseFontSize, width);
+    totalHeight += 8;
+  }
+
+  // References
+  const references = cv.references.filter(filled);
+  for (const entry of references) {
+    totalHeight += 20;
+    if (entry.a) totalHeight += estimateTextHeight(entry.a, baseFontSize + 0.5, width) + 4;
+    const meta = [entry.b, entry.c].filter(Boolean).join("  ·  ");
+    if (meta) totalHeight += 12;
+    if (entry.d) totalHeight += estimateTextHeight(entry.d, baseFontSize, width) + 8;
+    totalHeight += 6;
+  }
+
+  // Footer
+  totalHeight += 30;
+
+  return totalHeight;
+}
+
+/* =========================================================
+   CV TO PDF - MAIN FUNCTION WITH AUTO-ADJUSTMENT
 ========================================================= */
 
 export function cvToPdfBlob(
   cv: CvData,
 ): Blob {
-  // Reset photo manager for new PDF
   photoManager.reset();
   
-  // Set photo if exists
   if (cv.photo) {
     photoManager.setPhoto(cv.photo);
   }
 
+  // A4 Page Size: 595.28 x 841.89 points
   const doc = new jsPDF({
     unit: "pt",
     format: "a4",
     compress: true,
   });
 
-  const W = doc.internal.pageSize.getWidth();
-  const H = doc.internal.pageSize.getHeight();
+  const W = doc.internal.pageSize.getWidth(); // 595.28
+  const H = doc.internal.pageSize.getHeight(); // 841.89
 
   const custom = getCustomization(cv);
   const template = designs[cv.template as CvProfessionalTemplate] ?? designs["professional-classic"];
@@ -527,6 +626,35 @@ export function cvToPdfBlob(
   const secondary = template.secondary;
   const style = template.style;
   const photoConfig = template.photoConfig;
+
+  // Calculate optimal font sizes based on content
+  let bodySize = custom.bodySize;
+  let nameSize = custom.nameSize;
+  let headingSize = custom.headingSize;
+
+  if (custom.autoAdjust) {
+    const margin = style === "compact" ? 32 : style === "formal" ? 48 : 44;
+    const sidebar = style === "sidebar" || style === "sidebar-light" || style === "columns";
+    const sideW = style === "columns" ? 155 : 170;
+    const left = sidebar ? sideW + 28 : margin;
+    const right = margin;
+    const width = W - left - right;
+
+    // Calculate estimated content height
+    const estimatedHeight = calculateContentSize(cv, custom, style, width);
+    const availableHeight = H - 80; // Leave margin for header/footer
+
+    // If content is too much, reduce font sizes proportionally
+    if (estimatedHeight > availableHeight) {
+      const ratio = availableHeight / estimatedHeight;
+      // Reduce font sizes but keep minimum readability
+      bodySize = Math.max(7, custom.bodySize * Math.min(ratio, 1));
+      nameSize = Math.max(16, custom.nameSize * Math.min(ratio, 1));
+      headingSize = Math.max(8, custom.headingSize * Math.min(ratio, 1));
+      
+      console.log(`📏 Auto-adjust: Body ${custom.bodySize}→${bodySize}, Name ${custom.nameSize}→${nameSize}`);
+    }
+  }
 
   const margin = style === "compact" ? 32 : style === "formal" ? 48 : 44;
   let y = margin;
@@ -580,7 +708,7 @@ export function cvToPdfBlob(
 
   const write = (
     value: string,
-    size = custom.bodySize,
+    size = bodySize,
     color = custom.textColor,
     bold = false,
     gap = 4,
@@ -602,7 +730,7 @@ export function cvToPdfBlob(
   const heading = (title: string) => {
     ensure(34);
     y += style === "compact" ? 4 : 9;
-    setText(custom.headingColor ?? accent, custom.headingSize, true);
+    setText(custom.headingColor ?? accent, headingSize, true);
     doc.text(title.toUpperCase(), textX + custom.offsetX, y + custom.offsetY, { align });
     y += 6;
     doc.setDrawColor(accent[0], accent[1], accent[2]);
@@ -613,7 +741,6 @@ export function cvToPdfBlob(
 
   /* =======================================================
      RENDER PHOTO - SINGLE SOURCE OF TRUTH
-     PHOTO RENDERED ONLY ONCE PER PDF
   ======================================================= */
 
   const renderPhotoIfNeeded = (
@@ -623,12 +750,10 @@ export function cvToPdfBlob(
     size: number,
     shape: 'circle' | 'square' | 'rounded'
   ): boolean => {
-    // Skip if position doesn't match or photo already rendered
     if (position === 'none' || photoManager.isRendered()) {
       return false;
     }
     
-    // Only render if this template's photo position matches
     const config = photoManager.getTemplatePhotoConfig(cv.template as CvProfessionalTemplate);
     if (config.position !== position) {
       return false;
@@ -653,7 +778,6 @@ export function cvToPdfBlob(
     const photoX = (sideW - photoSize) / 2;
     const photoY = 28;
 
-    // Render photo in sidebar if configured
     const rendered = renderPhotoIfNeeded(
       'sidebar',
       photoX,
@@ -759,7 +883,7 @@ export function cvToPdfBlob(
     }
 
     y = 48;
-    setText(accent, custom.nameSize, true);
+    setText(accent, nameSize, true);
     doc.text(cv.name || "Your Name", textX + custom.offsetX, y + custom.offsetY, { align });
     y += 25;
 
@@ -780,13 +904,12 @@ export function cvToPdfBlob(
     const headerH = style === "executive" ? 132 : 120;
     doc.rect(0, 0, W, headerH, "F");
 
-    // Render photo in header
     const photoSize = style === "executive" ? 75 : 65;
     const photoX = W - margin - photoSize - 10;
     const photoY = (headerH - photoSize) / 2;
     renderPhotoIfNeeded('header', photoX, photoY, photoSize, 'circle');
 
-    setText([255, 255, 255], custom.nameSize + (style === "executive" ? 3 : 0), true);
+    setText([255, 255, 255], nameSize + (style === "executive" ? 3 : 0), true);
     doc.text(cv.name || "Your Name", textX, 50, { align });
 
     if (cv.title) {
@@ -811,7 +934,7 @@ export function cvToPdfBlob(
     const photoX = W - margin - photoSize;
     const photoY = 30;
 
-    setText(accent, custom.nameSize + 2, true);
+    setText(accent, nameSize + 2, true);
     doc.text(cv.name || "Your Name", left, 58);
 
     if (cv.title) {
@@ -825,7 +948,6 @@ export function cvToPdfBlob(
       doc.text(contactLines, left, 102);
     }
 
-    // Render photo in header
     const rendered = renderPhotoIfNeeded('header', photoX, photoY, photoSize, 'circle');
     
     if (!rendered && !cv.photo) {
@@ -848,7 +970,7 @@ export function cvToPdfBlob(
   ======================================================= */
 
   else if (style === "modern" || style === "modern-executive") {
-    setText(accent, custom.nameSize + 2, true);
+    setText(accent, nameSize + 2, true);
     doc.text(cv.name || "Your Name", textX + custom.offsetX, y + custom.offsetY, { align });
     y += 25;
 
@@ -859,14 +981,12 @@ export function cvToPdfBlob(
       write(contact, 8.5, [100, 100, 100], false, 5);
     }
 
-    // Render photo in header or top-right
     const photoSize = 60;
     if (photoConfig.position === 'top-right') {
       const photoX = align === "left" ? W - margin - photoSize : align === "center" ? (W - photoSize) / 2 : margin;
       const photoY = margin;
       renderPhotoIfNeeded('top-right', photoX, photoY, photoSize, photoConfig.shape);
     } else {
-      // Render in header position
       const photoX = align === "left" ? W - margin - photoSize : align === "center" ? (W - photoSize) / 2 : margin;
       const photoY = margin;
       renderPhotoIfNeeded('header', photoX, photoY, photoSize, photoConfig.shape);
@@ -886,7 +1006,7 @@ export function cvToPdfBlob(
   ======================================================= */
 
   else if (style === "premium" || style === "elegant") {
-    setText(accent, custom.nameSize + 3, true);
+    setText(accent, nameSize + 3, true);
     doc.text(cv.name || "Your Name", textX + custom.offsetX, y + 8 + custom.offsetY, { align });
     y += 35;
 
@@ -897,7 +1017,6 @@ export function cvToPdfBlob(
       write(contact, 8.5, [105, 105, 105], false, 7);
     }
 
-    // Render photo in top-right
     const photoSize = 60;
     const photoX = W - right - photoSize;
     const photoY = margin;
@@ -914,7 +1033,7 @@ export function cvToPdfBlob(
   ======================================================= */
 
   else {
-    setText(accent, custom.nameSize, true);
+    setText(accent, nameSize, true);
     doc.text(cv.name || "Your Name", textX + custom.offsetX, y + custom.offsetY, { align });
     y += 25;
 
@@ -925,7 +1044,6 @@ export function cvToPdfBlob(
       write(contact, 8.5, [100, 100, 100], false, 5);
     }
 
-    // Render photo in header if configured
     if (photoConfig.position === 'header' || photoConfig.position === 'top-right') {
       const photoSize = photoConfig.size || 60;
       const photoX = align === "left" ? W - margin - photoSize : align === "center" ? (W - photoSize) / 2 : margin;
@@ -945,7 +1063,7 @@ export function cvToPdfBlob(
 
   if (cv.summary && cv.summary.trim()) {
     heading("Profile Summary");
-    write(cv.summary, custom.bodySize, custom.textColor, false, 6);
+    write(cv.summary, bodySize, custom.textColor, false, 6);
   }
 
   /* =======================================================
@@ -968,16 +1086,16 @@ export function cvToPdfBlob(
       }
 
       if (entry.a) {
-        write(entry.a, custom.bodySize + 1, custom.textColor, true, 1);
+        write(entry.a, bodySize + 1, custom.textColor, true, 1);
       }
 
       const meta = [entry.b, entry.c].filter(Boolean).join("  ·  ");
       if (meta) {
-        write(meta, Math.max(8, custom.bodySize - 0.5), secondary, false, 2);
+        write(meta, Math.max(8, bodySize - 0.5), secondary, false, 2);
       }
 
       if (entry.d) {
-        write(entry.d, custom.bodySize, custom.textColor, false, 8);
+        write(entry.d, bodySize, custom.textColor, false, 8);
       }
     }
   }
@@ -996,16 +1114,16 @@ export function cvToPdfBlob(
       }
 
       if (entry.a) {
-        write(entry.a, custom.bodySize + 1, custom.textColor, true, 1);
+        write(entry.a, bodySize + 1, custom.textColor, true, 1);
       }
 
       const meta = [entry.b, entry.c].filter(Boolean).join("  ·  ");
       if (meta) {
-        write(meta, Math.max(8, custom.bodySize - 0.5), secondary, false, 2);
+        write(meta, Math.max(8, bodySize - 0.5), secondary, false, 2);
       }
 
       if (entry.d) {
-        write(entry.d, custom.bodySize, custom.textColor, false, 7);
+        write(entry.d, bodySize, custom.textColor, false, 7);
       }
     }
   }
@@ -1019,14 +1137,14 @@ export function cvToPdfBlob(
     heading("Skills");
 
     if (style === "creative" || style === "designer") {
-      write(skills.join("   ◆   "), custom.bodySize, custom.textColor, false, 5);
+      write(skills.join("   ◆   "), bodySize, custom.textColor, false, 5);
     } else if (style === "student" || style === "graduate") {
       for (const skill of skills) {
-        write(`• ${skill}`, custom.bodySize, custom.textColor, false, 1);
+        write(`• ${skill}`, bodySize, custom.textColor, false, 1);
       }
       y += 4;
     } else {
-      write(skills.join("   •   "), custom.bodySize, custom.textColor, false, 5);
+      write(skills.join("   •   "), bodySize, custom.textColor, false, 5);
     }
   }
 
@@ -1037,7 +1155,7 @@ export function cvToPdfBlob(
   const languages = splitItems(cv.languages);
   if (languages.length) {
     heading("Languages");
-    write(languages.join("   •   "), custom.bodySize, custom.textColor, false, 5);
+    write(languages.join("   •   "), bodySize, custom.textColor, false, 5);
   }
 
   /* =======================================================
@@ -1049,14 +1167,14 @@ export function cvToPdfBlob(
     heading("References");
     for (const entry of references) {
       if (entry.a) {
-        write(entry.a, custom.bodySize + 0.5, custom.textColor, true, 1);
+        write(entry.a, bodySize + 0.5, custom.textColor, true, 1);
       }
       const meta = [entry.b, entry.c].filter(Boolean).join("  ·  ");
       if (meta) {
-        write(meta, Math.max(8, custom.bodySize - 0.5), secondary, false, 5);
+        write(meta, Math.max(8, bodySize - 0.5), secondary, false, 5);
       }
       if (entry.d) {
-        write(entry.d, custom.bodySize, custom.textColor, false, 5);
+        write(entry.d, bodySize, custom.textColor, false, 5);
       }
     }
   }
@@ -1091,10 +1209,6 @@ export function cvToPdfBlob(
       doc.line(26, H - 30, W - 26, H - 30);
     }
   }
-
-  /* =======================================================
-     RETURN PDF
-  ======================================================= */
 
   return doc.output("blob");
 }
