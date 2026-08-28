@@ -13,6 +13,7 @@ import {
   Settings2,
   ChevronDown,
   RotateCcw,
+  Upload,
 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
@@ -618,6 +619,92 @@ function CvMakerPage() {
                     )
                   }
                 />
+              </div>
+
+              {/* PROFILE PICTURE UPLOAD */}
+              <div>
+                <Label>Profile Picture</Label>
+                
+                <div className="mt-1 flex items-center gap-4">
+                  {/* Preview */}
+                  {cv.photo && (
+                    <img 
+                      src={cv.photo} 
+                      alt="Profile" 
+                      className="size-16 rounded-full object-cover border-2 border-primary"
+                    />
+                  )}
+                  
+                  {/* Upload Button */}
+                  <div className="relative">
+                    <input
+                      type="file"
+                      accept="image/png, image/jpeg, image/jpg"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                          const base64 = event.target?.result as string;
+                          
+                          // Compress image
+                          const img = new Image();
+                          img.src = base64;
+                          img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const MAX_SIZE = 300;
+                            let width = img.width;
+                            let height = img.height;
+                            
+                            if (width > height) {
+                              if (width > MAX_SIZE) {
+                                height = (height / width) * MAX_SIZE;
+                                width = MAX_SIZE;
+                              }
+                            } else {
+                              if (height > MAX_SIZE) {
+                                width = (width / height) * MAX_SIZE;
+                                height = MAX_SIZE;
+                              }
+                            }
+                            
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx?.drawImage(img, 0, 0, width, height);
+                            
+                            const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                            set('photo', compressed);
+                            toast.success('Photo uploaded successfully!');
+                          };
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                      className="absolute inset-0 cursor-pointer opacity-0"
+                    />
+                    
+                    <Button type="button" variant="secondary" size="sm">
+                      <Upload className="mr-1 size-4" />
+                      {cv.photo ? 'Change Photo' : 'Upload Photo'}
+                    </Button>
+                  </div>
+                  
+                  {cv.photo && (
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => set('photo', '')}
+                    >
+                      <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                  )}
+                </div>
+                
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Upload JPG or PNG (max 300px, recommended)
+                </p>
               </div>
 
               <div>
@@ -1862,23 +1949,18 @@ function MiniCvTemplate({
     return (
       <div className="h-full bg-white p-3 text-[5px]">
         <div className="flex items-center gap-3 border-b pb-3">
-          <div
-            className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 text-[5px] font-bold"
-            style={{
-              borderColor:
-                accent,
-              color: accent,
-            }}
-          >
-            PHOTO
+          <div className="size-12 shrink-0 overflow-hidden rounded-full border-2" style={{ borderColor: accent }}>
+            {cv.photo ? (
+              <img src={cv.photo} alt="Profile" className="size-full object-cover" />
+            ) : (
+              <div className="flex size-full items-center justify-center text-[5px] font-bold" style={{ color: accent }}>
+                PHOTO
+              </div>
+            )}
           </div>
           <div>
-            <div className="text-[10px] font-black">
-              {name}
-            </div>
-            <div className="text-slate-400">
-              {title}
-            </div>
+            <div className="text-[10px] font-black">{name}</div>
+            <div className="text-slate-400">{title}</div>
           </div>
         </div>
         {heading("Profile")}
@@ -2598,9 +2680,14 @@ function CvPreview({
                   accent,
               }}
             >
-              <div className="mb-5 flex size-14 items-center justify-center rounded-full bg-white/15 text-lg font-bold">
-                {getInitials(
-                  cv.name,
+              {/* PHOTO IN SIDEBAR */}
+              <div className="mb-5 size-14 overflow-hidden rounded-full border-2 border-white/30">
+                {cv.photo ? (
+                  <img src={cv.photo} alt="Profile" className="size-full object-cover" />
+                ) : (
+                  <div className="flex size-full items-center justify-center bg-white/15 text-lg font-bold">
+                    {getInitials(cv.name)}
+                  </div>
                 )}
               </div>
 
@@ -2744,6 +2831,16 @@ function PreviewHeader({
             accent,
         }}
       >
+        {cv.photo && (
+          <div className="mb-4 flex justify-center">
+            <img 
+              src={cv.photo} 
+              alt="Profile" 
+              className="size-20 rounded-full object-cover border-2 border-white/30"
+            />
+          </div>
+        )}
+        
         <p
           className="font-black"
           style={{
@@ -2778,6 +2875,16 @@ function PreviewHeader({
           `3px solid ${accent}`,
       }}
     >
+      {cv.photo && (
+        <div className="mb-4 flex justify-center">
+          <img 
+            src={cv.photo} 
+            alt="Profile" 
+            className="size-20 rounded-full object-cover border-2 border-primary"
+          />
+        </div>
+      )}
+      
       <p
         className="font-black"
         style={{
