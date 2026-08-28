@@ -115,6 +115,7 @@ export type CvData = {
   skills: string;
   languages: string;
   references: CvEntry[];
+  photo?: string; // ✅ PROFILE PICTURE
   customization?: CvCustomization;
 };
 
@@ -140,12 +141,12 @@ export const emptyCv = (): CvData => ({
   skills: "",
   languages: "",
   references: [newEntry()],
+  photo: "", // ✅ PROFILE PICTURE
   customization: { ...defaultCvCustomization },
 });
 
 /* =========================================================
    TEMPLATE DESIGN SYSTEM
-   25 templates have individual layout characteristics.
 ========================================================= */
 
 type Design = {
@@ -321,7 +322,41 @@ const filled = (e: CvEntry) =>
   Boolean(e.a || e.b || e.c || e.d);
 
 /* =========================================================
-   PDF HELPERS
+   PHOTO HELPER FOR PDF
+========================================================= */
+
+const addPhotoToPdf = (
+  doc: jsPDF,
+  photoBase64: string,
+  x: number,
+  y: number,
+  size: number,
+  shape: "circle" | "square" = "circle",
+): void => {
+  try {
+    if (!photoBase64) return;
+    
+    const imgData = photoBase64.split(",")[1] || photoBase64;
+    
+    if (shape === "circle") {
+      doc.saveGraphicsState();
+      doc.ellipse(x + size / 2, y + size / 2, size / 2, size / 2, "clip");
+      doc.addImage(imgData, "JPEG", x, y, size, size);
+      doc.restoreGraphicsState();
+      
+      doc.setDrawColor(200, 200, 200);
+      doc.setLineWidth(0.5);
+      doc.ellipse(x + size / 2, y + size / 2, size / 2, size / 2);
+    } else {
+      doc.addImage(imgData, "JPEG", x, y, size, size);
+    }
+  } catch {
+    // Fallback: silent fail
+  }
+};
+
+/* =========================================================
+   PDF GENERATION
 ========================================================= */
 
 export function cvToPdfBlob(cv: CvData): Blob {
@@ -529,6 +564,32 @@ export function cvToPdfBlob(cv: CvData): Blob {
   drawSidebar();
 
   /* =====================================================
+     SIDEBAR PHOTO
+  ===================================================== */
+
+  if (sidebar && cv.photo) {
+    const photoSize = 70;
+    const photoX = (sideW - photoSize) / 2;
+    const photoY = 28;
+    
+    addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
+    
+    y = photoY + photoSize + 18;
+  } else if (sidebar) {
+    doc.setTextColor(255, 255, 255);
+    setText([255, 255, 255], 18, true);
+    const initials = cv.name
+      .split(/\s+/)
+      .map((p) => p[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "CV";
+    
+    doc.text(initials, sideW / 2, 70, { align: "center" });
+    y = 98;
+  }
+
+  /* =====================================================
      DECORATIVE PAGE DESIGNS
   ===================================================== */
 
@@ -641,11 +702,11 @@ export function cvToPdfBlob(cv: CvData): Blob {
     doc.text(
       sideNameLines,
       22,
-      44,
+      y,
     );
 
     let sy =
-      48 +
+      y +
       sideNameLines.length * 20;
 
     if (cv.title) {
@@ -800,6 +861,14 @@ export function cvToPdfBlob(cv: CvData): Blob {
       "F",
     );
 
+    // PHOTO IN HEADER
+    if (cv.photo) {
+      const photoSize = style === "executive" ? 75 : 65;
+      const photoX = W - margin - photoSize - 10;
+      const photoY = (headerH - photoSize) / 2;
+      addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
+    }
+
     setText(
       [255, 255, 255],
       custom.nameSize + (
@@ -886,6 +955,15 @@ export function cvToPdfBlob(cv: CvData): Blob {
         false,
         5,
       );
+    }
+
+    // PHOTO IN MODERN HEADER
+    if (cv.photo) {
+      const photoSize = 60;
+      const photoX = align === "left" ? margin : align === "center" ? (W - photoSize) / 2 : W - margin - photoSize;
+      const photoY = y - 30;
+      addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
+      y += 20;
     }
 
     doc.setFillColor(
@@ -1010,6 +1088,15 @@ export function cvToPdfBlob(cv: CvData): Blob {
       );
     }
 
+    // PHOTO IN NORMAL HEADER
+    if (cv.photo) {
+      const photoSize = 60;
+      const photoX = align === "left" ? margin : align === "center" ? (W - photoSize) / 2 : W - margin - photoSize;
+      const photoY = y - 25;
+      addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
+      y += 20;
+    }
+
     doc.setDrawColor(
       accent[0],
       accent[1],
@@ -1031,6 +1118,30 @@ export function cvToPdfBlob(cv: CvData): Blob {
     );
 
     y += 18;
+  }
+
+  /* =====================================================
+     PHOTO PROFESSIONAL TEMPLATE
+  ===================================================== */
+
+  if (style === "photo") {
+    if (cv.photo) {
+      const photoSize = 60;
+      const photoX = W - 100;
+      const photoY = 30;
+      
+      addPhotoToPdf(doc, cv.photo, photoX, photoY, photoSize, "circle");
+      
+      doc.setDrawColor(accent[0], accent[1], accent[2]);
+      doc.setLineWidth(1.2);
+      doc.ellipse(photoX + photoSize / 2, photoY + photoSize / 2, photoSize / 2, photoSize / 2);
+    } else {
+      doc.setDrawColor(accent[0], accent[1], accent[2]);
+      doc.setLineWidth(1);
+      doc.circle(W - 82, 62, 30);
+      setText(accent, 7, true);
+      doc.text("PHOTO", W - 82, 65, { align: "center" });
+    }
   }
 
   /* =====================================================
@@ -1296,35 +1407,6 @@ export function cvToPdfBlob(cv: CvData): Blob {
   /* =====================================================
      SPECIAL STYLE DETAILS
   ===================================================== */
-
-  if (style === "photo") {
-    doc.setDrawColor(
-      accent[0],
-      accent[1],
-      accent[2],
-    );
-
-    doc.setLineWidth(1);
-
-    doc.circle(
-      W - 82,
-      62,
-      30,
-    );
-
-    setText(
-      accent,
-      7,
-      true,
-    );
-
-    doc.text(
-      "PHOTO",
-      W - 82,
-      65,
-      { align: "center" },
-    );
-  }
 
   if (style === "international") {
     doc.setFillColor(
