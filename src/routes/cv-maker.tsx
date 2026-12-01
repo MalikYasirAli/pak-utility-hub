@@ -291,7 +291,7 @@ function PhotoEditor({
               max={2}
               step={0.05}
               value={[zoom]}
-              onValueChange={(val) => setZoom(val[0])}
+              onValueChange={(val) => setZoom(val[0] ?? 1)}
               className="mt-2"
             />
           </div>
