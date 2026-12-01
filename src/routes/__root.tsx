@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -140,7 +141,7 @@ export const Route =
 
         {
           property: "og:image",
-          content: "/og-image.png",
+          content: `${SITE_URL}/og-image.png`,
         },
 
         {
@@ -165,7 +166,7 @@ export const Route =
 
         {
           name: "twitter:image",
-          content: "/og-image.png",
+          content: `${SITE_URL}/og-image.png`,
         },
 
         {
