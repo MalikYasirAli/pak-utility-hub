@@ -56,7 +56,7 @@ export const Route = createFileRoute("/cv-maker")({
   head: () => ({
     meta: [
       {
-        title: "CV Maker — Build a Professional CV",
+        title: "CV Maker — Build a Professional CV — Pak Utility Hub",
       },
       {
         name: "description",

@@ -14,13 +14,13 @@ import { loadImageElement, readFileAsDataURL } from "@/lib/media";
 export const Route = createFileRoute("/qr-scanner")({
   head: () => ({
     meta: [
-      { title: "QR Scanner — Pak Utility Tools" },
+      { title: "QR Scanner — Pak Utility Hub" },
       {
         name: "description",
         content:
           "Scan QR codes with your camera or upload a QR image, then copy the result or open the link.",
       },
-      { property: "og:title", content: "QR Code Scanner" },
+      { property: "og:title", content: "QR Code Scanner — Pak Utility Hub" },
       { property: "og:description", content: "Scan or upload QR codes right in your browser." },
       { property: "og:url", content: canonical("/qr-scanner") },
     ],

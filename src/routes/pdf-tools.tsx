@@ -19,13 +19,13 @@ import { downloadBlob, formatBytes, saveFile } from "@/lib/storage";
 export const Route = createFileRoute("/pdf-tools")({
   head: () => ({
     meta: [
-      { title: "PDF Tools — Merge, Split & Compress" },
+      { title: "PDF Tools — Merge, Split & Compress — Pak Utility Hub" },
       {
         name: "description",
         content:
           "Merge PDFs, split pages, compress file size and convert PDF pages to images — all free and offline in your browser.",
       },
-      { property: "og:title", content: "PDF Tools — Pak Utility Tools" },
+      { property: "og:title", content: "PDF Tools — Pak Utility Hub" },
       { property: "og:description", content: "Merge, split, compress and convert PDFs for free." },
       { property: "og:url", content: canonical("/pdf-tools") },
     ],

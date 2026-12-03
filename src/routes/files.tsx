@@ -18,12 +18,12 @@ import {
 export const Route = createFileRoute("/files")({
   head: () => ({
     meta: [
-      { title: "My Files — Pak Utility Tools" },
+      { title: "My Files — Pak Utility Hub" },
       {
         name: "description",
         content: "Open, download or delete the PDFs, resized photos and CVs you created.",
       },
-      { property: "og:title", content: "My Files — Pak Utility Tools" },
+      { property: "og:title", content: "My Files — Pak Utility Hub" },
       { property: "og:description", content: "Your saved PDFs, photos and CVs, stored on device." },
       { property: "og:url", content: canonical("/files") },
     ],

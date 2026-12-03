@@ -17,13 +17,13 @@ import { downloadBlob, formatBytes, saveFile, shareBlob } from "@/lib/storage";
 export const Route = createFileRoute("/image-to-pdf")({
   head: () => ({
     meta: [
-      { title: "Image to PDF — Pak Utility Tools" },
+      { title: "Image to PDF — Pak Utility Hub" },
       {
         name: "description",
         content:
           "Combine multiple photos into one PDF: reorder, remove, compress and download instantly in your browser.",
       },
-      { property: "og:title", content: "Image to PDF Converter" },
+      { property: "og:title", content: "Image to PDF Converter — Pak Utility Hub" },
       { property: "og:description", content: "Turn photos into a single compressed PDF, free." },
       { property: "og:url", content: canonical("/image-to-pdf") },
     ],

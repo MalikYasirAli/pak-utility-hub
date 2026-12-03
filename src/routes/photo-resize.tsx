@@ -24,13 +24,13 @@ import { downloadBlob, formatBytes, saveFile } from "@/lib/storage";
 export const Route = createFileRoute("/photo-resize")({
   head: () => ({
     meta: [
-      { title: "Photo Resize & Compress — Pak Utility Tools" },
+      { title: "Photo Resize & Compress — Pak Utility Hub" },
       {
         name: "description",
         content:
           "Resize photos to custom or preset sizes, keep aspect ratio, compress quality and download instantly.",
       },
-      { property: "og:title", content: "Photo Resize & Compress" },
+      { property: "og:title", content: "Photo Resize & Compress — Pak Utility Hub" },
       { property: "og:description", content: "Resize and compress any photo in your browser." },
       { property: "og:url", content: canonical("/photo-resize") },
     ],
@@ -215,6 +215,12 @@ function PhotoResizePage() {
               />
               <Label htmlFor="ratio">Maintain aspect ratio</Label>
             </div>
+
+            <p className="text-xs text-muted-foreground">
+              Warning: presets use exact dimensions without cropping. If a
+              preset&apos;s aspect ratio differs from your photo, the result may
+              look stretched.
+            </p>
 
             <div className="space-y-2">
               <Label>Compression quality: {quality}%</Label>

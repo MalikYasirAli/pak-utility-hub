@@ -227,7 +227,7 @@ export const toolContent: Record<ToolKey, ToolInfo> = {
       {
         title: "Aspect ratio lock",
         body:
-          "Keep the lock on and the second dimension follows automatically, so faces and text are never stretched.",
+          "When enabled while editing dimensions, the second value follows to preserve proportions. Presets use exact dimensions and may stretch a photo with a different aspect ratio; this tool does not crop.",
       },
       {
         title: "Live file-size feedback",
@@ -255,12 +255,12 @@ export const toolContent: Record<ToolKey, ToolInfo> = {
       "Upload a photo above, choose a size, and download the resized version instantly.",
 
     intro:
-      "Photo Resize changes the pixel dimensions of a picture and lets you control its JPEG quality, which is useful for online application forms, ID photos and website uploads that limit image size. You can type exact width and height values, pick a preset such as passport or Full HD, and keep the aspect ratio locked so the photo is not stretched.",
+      "Photo Resize changes the pixel dimensions of a picture and lets you control its JPEG quality, which is useful for online application forms, ID photos and website uploads that limit image size. You can type exact width and height values or select a preset. Presets do not crop; when their aspect ratio differs from the original photo, the result may look stretched.",
 
     steps: [
       "Upload the photo you want to resize.",
-      "Choose a preset size, or type your own width and height in pixels.",
-      "Keep \"Maintain aspect ratio\" ticked if you do not want the image stretched.",
+      "Choose a preset size, or type your own width and height in pixels. Presets use exact dimensions and may stretch photos with a different aspect ratio.",
+      "To preserve proportions, enable \"Maintain aspect ratio\" and adjust one dimension manually; the resulting size may differ from the preset.",
       "Adjust the compression quality slider to balance sharpness against file size.",
       "Press resize, then download the result from the preview below.",
     ],
@@ -270,6 +270,11 @@ export const toolContent: Record<ToolKey, ToolInfo> = {
         q: "Which preset should I use for a passport photo?",
         a:
           "The 413 × 531 preset matches the common 35 × 45 mm passport photo at 300 DPI. Always check the exact requirement of the form you are filling in.",
+      },
+      {
+        q: "Why might a preset stretch my photo?",
+        a:
+          "Presets set an exact width and height, and the tool fills those dimensions without cropping. If that ratio differs from the original photo, it may look stretched. Enable Maintain aspect ratio and adjust one dimension manually to preserve proportions; the final dimensions may then differ from the preset.",
       },
       {
         q: "How do I reduce a photo to a specific file size?",
