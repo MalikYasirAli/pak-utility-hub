@@ -2,7 +2,15 @@ import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Download, ExternalLink, Loader2, Trash2, FileText, Image as ImageIcon, IdCard } from "lucide-react";
+import {
+  Download,
+  ExternalLink,
+  Loader2,
+  Trash2,
+  FileText,
+  Image as ImageIcon,
+  IdCard,
+} from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/lib/settings";
@@ -26,6 +34,7 @@ export const Route = createFileRoute("/files")({
       { property: "og:title", content: "My Files — Pak Utility Hub" },
       { property: "og:description", content: "Your saved PDFs, photos and CVs, stored on device." },
       { property: "og:url", content: canonical("/files") },
+      { name: "robots", content: "noindex,follow" },
     ],
     links: [{ rel: "canonical", href: canonical("/files") }],
   }),

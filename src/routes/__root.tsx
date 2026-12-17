@@ -81,152 +81,161 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-export const Route =
-  createRootRouteWithContext<{ queryClient: QueryClient }>()({
-    head: () => ({
-      meta: [
-        { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
 
-        {
-          name: "google-site-verification",
-          content: "urx45M8A-tLa5YDBcXwkj1Teayuu7-RGcEWW7Io9a_0",
-        },
+      {
+        name: "google-site-verification",
+        content: "urx45M8A-tLa5YDBcXwkj1Teayuu7-RGcEWW7Io9a_0",
+      },
 
-        {
-          title: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
-        },
+      {
+        title: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
+      },
 
-        {
-          name: "description",
-          content:
-            "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
-        },
+      {
+        name: "description",
+        content:
+          "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
+      },
 
-        {
-          property: "og:title",
-          content: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
-        },
+      {
+        property: "og:title",
+        content: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
+      },
 
-        {
-          property: "og:description",
-          content:
-            "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
-        },
+      {
+        property: "og:description",
+        content:
+          "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
+      },
 
-        {
-          property: "og:type",
-          content: "website",
-        },
+      {
+        property: "og:type",
+        content: "website",
+      },
 
-        {
-          name: "twitter:card",
-          content: "summary_large_image",
-        },
+      {
+        name: "twitter:card",
+        content: "summary_large_image",
+      },
 
-        {
-          name: "twitter:title",
-          content: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
-        },
+      {
+        name: "twitter:title",
+        content: "Pak Utility Hub — PDF, Photo, CV & QR Toolkit",
+      },
 
-        {
-          name: "twitter:description",
-          content:
-            "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
-        },
+      {
+        name: "twitter:description",
+        content:
+          "Convert images to PDF, merge & split PDFs, resize photos, build a CV and scan QR codes — free, no signup, works in your browser.",
+      },
 
-        {
-          property: "og:site_name",
-          content: "Pak Utility Hub",
-        },
+      {
+        property: "og:site_name",
+        content: "Pak Utility Hub",
+      },
 
-        {
-          property: "og:image",
-          content: `${SITE_URL}/og-image.png`,
-        },
+      {
+        property: "og:image",
+        content: `${SITE_URL}/og-image.png`,
+      },
 
-        {
-          property: "og:image:width",
-          content: "1200",
-        },
+      {
+        property: "og:image:width",
+        content: "1200",
+      },
 
-        {
-          property: "og:image:height",
-          content: "630",
-        },
+      {
+        property: "og:image:height",
+        content: "630",
+      },
 
-        {
-          property: "og:image:type",
-          content: "image/png",
-        },
+      {
+        property: "og:image:type",
+        content: "image/png",
+      },
 
-        {
-          property: "og:image:alt",
-          content: "Pak Utility Hub — green PK logo",
-        },
+      {
+        property: "og:image:alt",
+        content: "Pak Utility Hub — green PK logo",
+      },
 
-        {
-          name: "twitter:image",
-          content: `${SITE_URL}/og-image.png`,
-        },
+      {
+        name: "twitter:image",
+        content: `${SITE_URL}/og-image.png`,
+      },
 
-        {
-          name: "twitter:image:alt",
-          content: "Pak Utility Hub — green PK logo",
-        },
-      ],
+      {
+        name: "twitter:image:alt",
+        content: "Pak Utility Hub — green PK logo",
+      },
+    ],
 
-      links: [
-        {
-          rel: "stylesheet",
-          href: appCss,
-        },
-        {
-          rel: "icon",
-          href: "/favicon.ico",
-          sizes: "any",
-        },
-        {
-          rel: "icon",
-          type: "image/png",
-          sizes: "32x32",
-          href: "/favicon-32.png",
-        },
-        {
-          rel: "icon",
-          type: "image/png",
-          sizes: "512x512",
-          href: "/favicon.png",
-        },
-        {
-          rel: "apple-touch-icon",
-          sizes: "180x180",
-          href: "/apple-touch-icon.png",
-        },
-        {
-          rel: "manifest",
-          href: "/site.webmanifest",
-        },
-      ],
+    links: [
+      {
+        rel: "stylesheet",
+        href: appCss,
+      },
+      {
+        rel: "icon",
+        href: "/favicon.ico",
+        sizes: "any",
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "32x32",
+        href: "/favicon-32.png",
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "512x512",
+        href: "/favicon.png",
+      },
+      {
+        rel: "apple-touch-icon",
+        sizes: "180x180",
+        href: "/apple-touch-icon.png",
+      },
+      {
+        rel: "manifest",
+        href: "/site.webmanifest",
+      },
+    ],
 
-      scripts: [
-        {
-          src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4263724416139096",
-          async: true,
-          crossOrigin: "anonymous",
-        },
-      ],
-    }),
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Pak Utility Hub",
+          url: SITE_URL,
+          inLanguage: ["en", "ur"],
+        }),
+      },
+      {
+        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4263724416139096",
+        async: true,
+        crossOrigin: "anonymous",
+      },
+    ],
+  }),
 
-    shellComponent: RootShell,
-    component: RootComponent,
-    notFoundComponent: NotFoundComponent,
-    errorComponent: ErrorComponent,
-  });
+  shellComponent: RootShell,
+  component: RootComponent,
+  notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
+});
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" dir="ltr">
       <head>
         <HeadContent />
       </head>

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -47,9 +47,7 @@ function ContactPage() {
 
   const copyMessage = async () => {
     try {
-      await navigator.clipboard.writeText(
-        `Name: ${name}\nEmail: ${email}\n\n${message}`,
-      );
+      await navigator.clipboard.writeText(`Name: ${name}\nEmail: ${email}\n\n${message}`);
       toast.success("Message copied to clipboard");
     } catch {
       toast.error("Clipboard not available");
@@ -60,10 +58,9 @@ function ContactPage() {
     <AppShell title="Contact" showBack>
       <div className="space-y-6 text-sm leading-relaxed">
         <p className="text-muted-foreground">
-          Questions, bug reports and suggestions are welcome. This site has no
-          backend, so the form below does not send anything by itself — it
-          prepares your message and opens it in your own email app, or you can
-          copy it and email us directly.
+          Questions, bug reports and suggestions are welcome. This site has no backend, so the form
+          below does not send anything by itself — it prepares your message and opens it in your own
+          email app, or you can copy it and email us directly.
         </p>
 
         <div className="rounded-2xl border border-border bg-card p-4">
@@ -89,6 +86,7 @@ function ContactPage() {
 
             <Input
               id="c-name"
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -100,6 +98,7 @@ function ContactPage() {
             <Input
               id="c-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -119,19 +118,29 @@ function ContactPage() {
           <div className="grid gap-2 sm:grid-cols-2">
             <Button type="submit">Open in email app</Button>
 
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => void copyMessage()}
-            >
+            <Button type="button" variant="secondary" onClick={() => void copyMessage()}>
               Copy message
             </Button>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Nothing you type here is stored or transmitted by this website.
+            This page does not save or submit the form to a Pak Utility Hub server. Opening your
+            email app passes the composed message to that app; copying it only places it on your
+            clipboard.
           </p>
         </form>
+
+        <p className="text-xs text-muted-foreground">
+          See our{" "}
+          <Link to="/privacy" className="text-primary underline-offset-4 hover:underline">
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
+          <Link to="/terms" className="text-primary underline-offset-4 hover:underline">
+            Terms of Use
+          </Link>
+          .
+        </p>
       </div>
     </AppShell>
   );

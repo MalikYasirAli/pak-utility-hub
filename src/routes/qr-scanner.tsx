@@ -94,7 +94,7 @@ function QrScannerPage() {
       }
       rafRef.current = requestAnimationFrame(tick);
     } catch {
-      setScanning(false);
+      stop();
       toast.error("Camera unavailable — allow camera access or upload a QR image instead");
     }
   };
@@ -134,6 +134,7 @@ function QrScannerPage() {
             ref={videoRef}
             playsInline
             muted
+            aria-label="QR code camera preview"
             className={`size-full object-cover ${scanning ? "" : "hidden"}`}
           />
           {!scanning && (

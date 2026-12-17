@@ -24,6 +24,12 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-background" dir={lang === "ur" ? "rtl" : "ltr"}>
+      <a
+        href="#main-content"
+        className="sr-only absolute left-4 top-4 z-50 rounded-md bg-background px-4 py-2 text-foreground shadow focus:not-sr-only"
+      >
+        Skip to main content
+      </a>
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur">
         <div className="mx-auto grid max-w-3xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-3">
           {showBack ? (
@@ -46,12 +52,15 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 pb-28 pt-4">
+      <main id="main-content" className="mx-auto max-w-3xl px-4 pb-28 pt-4">
         {children}
         <SiteFooter />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/95 backdrop-blur">
+      <nav
+        aria-label="Primary navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/95 backdrop-blur"
+      >
         <div className="mx-auto grid max-w-3xl grid-cols-3">
           {nav.map((item) => {
             const active = pathname === item.to;
@@ -62,6 +71,7 @@ export function AppShell({
                 className={`flex flex-col items-center gap-1 py-2.5 text-xs font-medium transition-colors ${
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
+                aria-current={active ? "page" : undefined}
               >
                 <item.icon className={`size-5 ${active ? "scale-110" : ""} transition-transform`} />
                 {item.label}
