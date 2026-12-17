@@ -1,6 +1,6 @@
 {
-  "name": "Pak Utility Tools",
-  "short_name": "Pak Utility",
+  "name": "Pak Utility Hub",
+  "short_name": "Pak Utility Hub",
   "icons": [
     { "src": "/favicon.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }

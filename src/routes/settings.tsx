@@ -29,8 +29,7 @@ export const Route = createFileRoute("/settings")({
       },
       {
         property: "og:description",
-        content:
-          "Manage theme and language settings and review information about Pak Utility Hub.",
+        content: "Manage theme and language settings and review information about Pak Utility Hub.",
       },
       {
         property: "og:type",
@@ -40,6 +39,7 @@ export const Route = createFileRoute("/settings")({
         property: "og:url",
         content: canonical("/settings"),
       },
+      { name: "robots", content: "noindex,follow" },
     ],
     links: [{ rel: "canonical", href: canonical("/settings") }],
   }),
@@ -68,17 +68,11 @@ function SettingsPage() {
           <p className="text-base font-semibold">{t("language")}</p>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button
-              variant={lang === "en" ? "default" : "secondary"}
-              onClick={() => setLang("en")}
-            >
+            <Button variant={lang === "en" ? "default" : "secondary"} onClick={() => setLang("en")}>
               English
             </Button>
 
-            <Button
-              variant={lang === "ur" ? "default" : "secondary"}
-              onClick={() => setLang("ur")}
-            >
+            <Button variant={lang === "ur" ? "default" : "secondary"} onClick={() => setLang("ur")}>
               اردو
             </Button>
           </div>
@@ -90,59 +84,49 @@ function SettingsPage() {
           className="rounded-2xl border border-border bg-card px-4"
         >
           <AccordionItem value="about" className="border-b-0">
-            <AccordionTrigger className="text-base font-semibold">
-              {t("about")}
-            </AccordionTrigger>
+            <AccordionTrigger className="text-base font-semibold">{t("about")}</AccordionTrigger>
 
             <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-              Pak Utility Hub is a free, browser-based collection of practical
-              tools for everyday document and image tasks. The main tools
-              include Image to PDF, PDF Tools, Photo Resize, CV Maker and QR
-              Scanner. No account is required to use the main tools.
-
+              Pak Utility Hub is a free, browser-based collection of practical tools for everyday
+              document and image tasks. The main tools include Image to PDF, PDF Tools, Photo
+              Resize, CV Maker and QR Scanner. No account is required to use the main tools.
               <br />
               <br />
-
-              Supported file processing is designed to happen locally in your
-              browser. Some features may use browser storage on your device for
-              saved files, settings or drafts.
+              Supported file processing is designed to happen locally in your browser. Some features
+              may use browser storage on your device for saved files, settings or drafts.
             </AccordionContent>
           </AccordionItem>
 
           <AccordionItem value="privacy" className="border-b-0">
-            <AccordionTrigger className="text-base font-semibold">
-              {t("privacy")}
-            </AccordionTrigger>
+            <AccordionTrigger className="text-base font-semibold">{t("privacy")}</AccordionTrigger>
 
             <AccordionContent className="space-y-2 text-sm leading-relaxed text-muted-foreground">
               <p>
-                Supported file processing is designed to take place locally in
-                your browser. Files selected for these tools are not uploaded to
-                Pak Utility Hub servers for processing.
+                Supported file processing is designed to take place locally in your browser. Files
+                selected for these tools are not uploaded to Pak Utility Hub servers for processing.
               </p>
 
               <p>
-                Files you save through My Files are kept in your browser's
-                IndexedDB storage on your device. Your theme, language
-                preferences and CV draft data may also be stored locally.
+                Files you save through My Files are kept in your browser's IndexedDB storage on your
+                device. Your theme, language preferences and CV draft data may also be stored
+                locally.
               </p>
 
               <p>
-                The QR Scanner requests camera access only when you choose to
-                start the camera. Camera frames are processed in the browser
-                and are not recorded or uploaded by Pak Utility Hub.
+                The QR Scanner requests camera access only when you choose to start the camera.
+                Camera frames are processed in the browser and are not recorded or uploaded by Pak
+                Utility Hub.
               </p>
 
               <p>
-                Pak Utility Hub may use third-party services such as analytics,
-                advertising and hosting services. These services may process
-                technical information according to their own policies.
+                Pak Utility Hub may use third-party services such as analytics, advertising and
+                hosting services. These services may process technical information according to
+                their own policies.
               </p>
 
               <p>
-                For complete information about file processing, browser
-                storage, camera access, analytics, advertising and third-party
-                services, please read our{" "}
+                For complete information about file processing, browser storage, camera access,
+                analytics, advertising and third-party services, please read our{" "}
                 <Link
                   to="/privacy"
                   className="font-medium text-primary underline-offset-4 hover:underline"
@@ -155,10 +139,7 @@ function SettingsPage() {
           </AccordionItem>
         </Accordion>
 
-        <nav
-          aria-label="More information"
-          className="rounded-2xl border border-border bg-card p-4"
-        >
+        <nav aria-label="More information" className="rounded-2xl border border-border bg-card p-4">
           <p className="text-base font-semibold">More information</p>
 
           <ul className="mt-2 divide-y divide-border/60 text-sm">

@@ -79,15 +79,22 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
-    const l = localStorage.getItem("put:lang") as Lang | null;
-    const th = localStorage.getItem("put:theme") as Theme | null;
-    if (l) setLangState(l);
-    if (th) setThemeState(th);
+    const savedLang = localStorage.getItem("put:lang");
+    const savedTheme = localStorage.getItem("put:theme");
+    if (savedLang === "en" || savedLang === "ur") setLangState(savedLang);
+    if (savedTheme === "light" || savedTheme === "dark") {
+      setThemeState(savedTheme);
+    }
   }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+  }, [lang]);
 
   const setLang = (l: Lang) => {
     setLangState(l);
